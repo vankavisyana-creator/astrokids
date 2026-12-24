@@ -1,53 +1,98 @@
-# AstroKids: Space Word Explorer — Tahap 1 & 2
+[README.md](https://github.com/user-attachments/files/36790284/README.md)
+# AstroKids: Space Word Explorer — Tahap 1, 2, 3 & 4
 
-Game edukasi 2D top-down untuk siswa SD kelas 1. Tahap 1 menyediakan core engine dan empat area yang saling terhubung. Tahap 2 menambahkan empat NPC interaktif, dialog pembelajaran, Web Speech API untuk suara bahasa Inggris, sistem quest, penanda status misi, dan penyimpanan quest ke LocalStorage.
+Game edukasi petualangan 2D top-down untuk siswa SD kelas 1. Game berjalan langsung di browser modern dan tidak membutuhkan server berbayar, akun, database, atau instalasi paket.
 
 ## Struktur file
 
 ```text
 astrokids-space-word-explorer/
-├── index.html   # Struktur UI dan canvas game
-├── style.css    # Tampilan responsif, overlay, HUD, joystick
-├── vocab.js     # Data empat area + bank kosakata/kalimat/puzzle untuk tahap berikutnya
-├── game.js      # Core engine, world map, gerakan, collision, camera, local save
-└── README.md    # Petunjuk menjalankan game
+├── index.html   # Struktur halaman, HUD, dialog, puzzle, dan layar hasil
+├── style.css    # Tampilan responsif, joystick, kartu belajar, puzzle, dashboard hasil
+├── vocab.js     # Peta area, data NPC, 21 kosakata, kalimat, dan 9 puzzle
+├── game.js      # Canvas engine, item, quest, puzzle, penilaian, CSV, dan save
+└── README.md    # Panduan menjalankan game
 ```
 
 ## Cara menjalankan
 
 1. Ekstrak ZIP ke satu folder.
-2. Buka `index.html` di browser modern (Chrome, Edge, Firefox, atau Safari).
-3. Masukkan nama dan kelas, pilih avatar, lalu tekan **Mulai Petualangan**.
+2. Buka `index.html` di Chrome, Edge, Firefox, atau Safari versi modern.
+3. Isi nama dan kelas, pilih avatar, lalu tekan **MULAI PETUALANGAN**.
+4. Gunakan WASD/panah atau joystick layar untuk berjalan. Tekan `E`, `Spasi`, atau tombol **AKSI** saat dekat NPC, item, atau stasiun.
 
-Tidak membutuhkan instalasi, server, akun, atau koneksi multiplayer. Font web akan memakai font fallback apabila internet tidak tersedia.
+Semua file harus tetap berada di folder yang sama agar `index.html` dapat memuat `style.css`, `vocab.js`, dan `game.js`.
 
 ## Kontrol
 
-- **PC/Laptop:** `W A S D` atau tombol panah untuk bergerak; `E` atau `Spasi` untuk interaksi; `Esc` untuk jeda.
+- **PC/Laptop:** `W A S D` atau tombol panah untuk bergerak; `E` atau `Spasi` untuk interaksi; `Esc` untuk menutup dialog atau jeda.
 - **Tablet/Smartphone:** joystick virtual di kiri bawah dan tombol **AKSI** di kanan bawah.
+- **Puzzle:** tarik kata ke kotak dengan mouse/sentuhan. Kata juga bisa diketuk untuk masuk ke kotak; ketuk kotak terisi untuk mengeluarkan kata.
 
-## Fitur yang sudah aktif pada Tahap 1
+## Tahap 1 — Core Engine
 
-- Empat area: Markas Utama, Dek Teleskop, Ruang Perlengkapan, dan Arena Gravitasi & Peluncuran.
-- Koridor penghubung membentuk jalur eksplorasi ant area.
-- Avatar perempuan/laki-laki dengan empat pilihan warna baju.
-- Collision untuk dinding, panel, konsol, kotak, batu, teleskop, rak, pod baju, dan alas roket.
-- Kamera smooth follow, minimap, indikator area yang sudah dikunjungi, dan sambutan area baru.
-- Nama, kelas, posisi pemain, area yang dikunjungi, quest, dan XP disimpan di `localStorage` pada perangkat/browser yang sama.
+- Empat area yang terhubung: Markas Utama, Dek Teleskop, Ruang Perlengkapan, dan Arena Gravitasi & Peluncuran.
+- Karakter astronaut dengan pilihan gender dan empat warna baju.
+- Gerakan keyboard dan joystick virtual, collision terhadap dinding/dekorasi, serta kamera smooth follow.
+- Minimap dan penanda area yang sudah dikunjungi.
 
-## Fitur Tahap 2 yang sudah aktif
+## Tahap 2 — NPC & Quest
 
-- **Kapten Astro** di Markas Utama: memperkenalkan petualangan dan memberi tutorial awal.
-- **Robo-Eye** di Dek Teleskop: mengajarkan pola kalimat `I see...`.
-- **Bot-Gear** di Ruang Perlengkapan: mengajarkan pola kalimat `I have...`.
-- **Jump-Bot** di Arena Gravitasi: mengajarkan pola kalimat `I can...`.
-- NPC melayang ringan, memiliki nama, collision, dan penanda quest: `!` untuk misi baru, `✦` untuk misi aktif, `✓` untuk selesai.
-- Dekati NPC sampai muncul petunjuk, lalu tekan **E**, **Spasi**, atau tombol **AKSI** di layar sentuh.
-- Dialog memuat konsep, kalimat contoh berbahasa Inggris, penjelasan Indonesia, dan tujuan misi.
-- Tombol **DENGARKAN** membacakan teks bahasa Inggris menggunakan Web Speech API (`en-US`). Suara yang tersedia mengikuti browser dan sistem operasi perangkat.
-- Quest Kapten Astro selesai setelah tutorial diterima; tiga misi pembelajaran lain ditandai aktif dan menunggu mekanik belajar Tahap 3 untuk diselesaikan.
-- Status quest dan XP disimpan otomatis di LocalStorage.
+- Kapten Astro, Robo-Eye, Bot-Gear, dan Jump-Bot memiliki animasi idle, dialog, materi singkat, dan penanda quest.
+- Tombol **DENGARKAN** menggunakan Web Speech API bahasa Inggris (`en-US`). Suara yang tersedia mengikuti browser dan sistem operasi.
+- Status quest, XP, profil, dan lokasi pemain tersimpan secara lokal.
 
-## Tahap selanjutnya
+## Tahap 3 — Vocabulary, Sentence Building & Rocket Challenge
 
-Tahap 3 menambahkan item vocabulary yang dapat dikumpulkan dan puzzle drag-and-drop untuk menyusun kalimat. Tahap 4 menambahkan final boss roket, hasil belajar, dan ekspor CSV.
+### Misi 1 — Dek Teleskop / “I see...”
+
+- Tujuh benda langit ditempatkan di Dek Teleskop: Star, Moon, Sun, Planet, Rocket, Alien, dan Sky.
+- Dekati benda berkilau lalu tekan **E/AKSI** untuk membuka kartu visual.
+- Kartu menampilkan kata, arti Indonesia, contoh kalimat, tombol audio kata, tombol audio kalimat, dan tombol **MASUKKAN KE TAS**.
+- Minimal empat benda langit harus dikumpulkan agar misi Robo-Eye selesai. Tiga benda tambahan tetap dapat dikumpulkan untuk mempelajari semua vocabulary.
+
+### Misi 2 — Ruang Gear / “I have...”
+
+- Tujuh perlengkapan dapat dikumpulkan: Helmet, Suit, Boots, Gloves, Bag, Flag, dan Map.
+- Setelah semua perlengkapan terkumpul, stasiun **LAB KALIMAT** di Ruang Gear terbuka.
+- Enam puzzle latihan harus disusun: tiga level mudah dan tiga level sedang. Polanya mencakup `I can...`, `I have...`, dan `I see...` sesuai data puzzle.
+- Setiap kata menjadi chip yang bisa di-drag-and-drop ke kotak. Pada layar sentuh, kata juga bisa diketuk untuk mengisi kotak.
+- Jika susunan belum tepat, game menampilkan hint edukatif dan memutar audio kalimat bahasa Inggris.
+- Jawaban benar memberi +5 XP.
+
+### Misi 3 — Arena Gravitasi & Launch Pad / “I can...”
+
+- Tujuh kata aksi ditempatkan di arena: Jump, Fly, Run, Walk, Float, Look, dan Wave.
+- Setelah enam latihan selesai dan tujuh kata aksi terkumpul, stasiun **MESIN ROKET** terbuka.
+- Final challenge terdiri dari tiga mesin berurutan:
+  1. `I see a rocket.`
+  2. `I have a flag.`
+  3. `I can float.`
+- Menyelesaikan tiga mesin memicu animasi roket meluncur tanpa mekanik kekerasan.
+
+### Data dan penyimpanan
+
+- Total vocabulary: 21 kata (7 benda langit, 7 perlengkapan, 7 kata aksi).
+- Total puzzle: 9 (3 mudah, 3 sedang, 3 final boss).
+- Progress koleksi, puzzle yang selesai, quest, XP, profil, area, dan posisi tersimpan di `localStorage` browser/perangkat yang sama.
+- Menghapus data situs/browser dapat menghapus progres lokal.
+
+## Catatan kompatibilitas
+
+- Web Speech API bergantung pada dukungan browser dan suara bahasa Inggris di perangkat. Jika suara tidak tersedia, fitur visual dan game tetap dapat dimainkan.
+- Game belum menggunakan multiplayer online atau server eksternal.
+
+## Tahap 4 — Hasil Belajar & Rekap Guru
+
+- Tombol **HASIL BELAJAR** tersedia saat petualangan berlangsung; layar hasil juga muncul otomatis setelah tiga mesin roket berhasil dinyalakan.
+- Laporan menampilkan nama siswa, kelas, skor belajar 0–100, akurasi latihan, XP, level, jumlah kata, jumlah puzzle, dan durasi belajar.
+- Tiga bar pemahaman dihitung dari data aktivitas: **Kosakata** = jumlah kata terkumpul dari 21 kata; **Pola Kalimat** = rata-rata akurasi latihan untuk pola `I see`, `I have`, dan `I can`; **Menyusun Kalimat** = jumlah puzzle benar dari 9 puzzle.
+- **Skor Belajar** menggunakan bobot 40% kosakata, 30% pola kalimat, dan 30% penyusunan kalimat. **Akurasi** dihitung sebagai jawaban benar dibagi semua percobaan pemeriksaan puzzle.
+- Tombol **DOWNLOAD CSV GURU** mengekspor rekap siswa yang tersimpan di browser/perangkat tersebut. CSV menggunakan UTF-8 BOM agar lebih mudah dibuka di Excel.
+- Tombol **SISWA BERIKUTNYA** membuka formulir profil untuk siswa lain. Rekap sebelumnya tetap tersimpan di perangkat yang sama. Riwayat dibatasi hingga 500 sesi terakhir.
+- Data progres aktif tersimpan dengan `localStorage` key `astrokids-space-word-explorer-v1`; rekap nilai menggunakan key `astrokids-student-results-v1`.
+
+## Catatan penilaian dan penyimpanan
+
+- Skor adalah indikator penguasaan pada aktivitas game, bukan nilai rapor otomatis. Guru tetap dapat meninjau hasil dan memberi penilaian akhir.
+- Rekap CSV bersifat lokal di browser/perangkat tempat game dimainkan. Untuk menggabungkan nilai dari beberapa perangkat, unduh CSV dari tiap perangkat lalu gabungkan file di komputer guru.
