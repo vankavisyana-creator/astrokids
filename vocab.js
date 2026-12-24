@@ -27,7 +27,7 @@ window.ASTRO_DATA = {
       english: 'Look at the sky! I see a star. I see the moon. I see a planet. We use “I see” when we look at something.',
       indonesian: 'Lihat langit! I see a star artinya saya melihat bintang. Kita memakai pola “I see” saat melihat sesuatu.',
       lesson: 'Pola kalimat: I see... = Saya melihat...',
-      questTitle: 'Mata Elang Astronaut', objective: 'Cari dan pelajari nama benda-benda langit. Misi belajar kosakata akan tersedia pada Tahap 3.',
+      questTitle: 'Mata Elang Astronaut', objective: 'Cari benda berkilau di Dek Teleskop. Pelajari kata-katanya dan kumpulkan minimal 4 benda langit ke tas radar.',
       reward: 'Kamu belajar pola kalimat I see...'
     },
     {
@@ -36,7 +36,7 @@ window.ASTRO_DATA = {
       english: 'This is my helmet. I have a helmet. I have boots. We use “I have” to tell what we own or carry.',
       indonesian: 'Ini helm saya. I have a helmet artinya saya punya helm. Kita memakai pola “I have” untuk menceritakan benda yang kita punya.',
       lesson: 'Pola kalimat: I have... = Saya punya...',
-      questTitle: 'Perlengkapan Antariksa', objective: 'Kenali perlengkapan astronaut dan siapkan tas petualangan. Misi mengumpulkan item akan tersedia pada Tahap 3.',
+      questTitle: 'Perlengkapan Antariksa', objective: 'Temukan dan kumpulkan 7 perlengkapan astronaut. Setelah itu, buka Lab Kalimat untuk menyusun 6 kalimat.',
       reward: 'Kamu belajar pola kalimat I have...'
     },
     {
@@ -45,7 +45,7 @@ window.ASTRO_DATA = {
       english: 'Ready to move? I can jump. I can fly. I can float. We use “I can” to tell what we are able to do.',
       indonesian: 'Siap bergerak? I can jump artinya saya bisa melompat. Kita memakai pola “I can” untuk menceritakan kemampuan.',
       lesson: 'Pola kalimat: I can... = Saya bisa...',
-      questTitle: 'Latihan Gravitasi', objective: 'Pelajari kata kerja gerakan astronaut. Tantangan gerakan akan tersedia pada Tahap 3.',
+      questTitle: 'Latihan Gravitasi', objective: 'Temukan 7 kata aksi di Arena Gravitasi. Setelah 6 latihan selesai, gunakan kata-kata aksi untuk menyalakan 3 mesin roket.',
       reward: 'Kamu belajar pola kalimat I can...'
     }
   ],
