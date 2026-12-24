@@ -187,6 +187,26 @@
     if (stroke) { context.lineWidth = lineWidth; context.strokeStyle = stroke; context.stroke(); }
   }
 
+  // Pixel-art sprite helpers. The game keeps its original Canvas drawings as
+  // fallbacks, so it remains playable if an image fails to load.
+  function drawSpriteCentered(name, centerX, centerY, width, height) {
+    const sprites = window.AstroSprites;
+    if (!sprites) return false;
+    if (typeof sprites.drawCentered === 'function') {
+      return sprites.drawCentered(ctx, name, centerX, centerY, width, height);
+    }
+    if (typeof sprites.draw === 'function') {
+      return sprites.draw(ctx, name, centerX - width / 2, centerY - height / 2, width, height);
+    }
+    return false;
+  }
+
+  function getSprite(name) {
+    return window.AstroSprites && typeof window.AstroSprites.get === 'function'
+      ? window.AstroSprites.get(name)
+      : null;
+  }
+
   function drawFloorRect(rect, fill, tile, accent) {
     ctx.fillStyle = fill;
     ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
@@ -309,6 +329,19 @@
 
   function drawSolidObject(obj, time) {
     const { x, y, w, h, type } = obj;
+    const spriteProps = {
+      console: ['canister', 48, 58],
+      crate: ['crate', 62, 60],
+      solar: ['solar_panel', Math.min(w, 104), Math.min(h + 18, 86)],
+      telescope: ['telescope', 92, 96],
+      rock: ['crater_large', 66, 58],
+      rack: ['gear_lab', 88, 94],
+      plant: ['tile_grass', 54, 50],
+      suitpod: ['astronaut_suit', 62, 76],
+      rocketbase: ['rocket_pod', 112, 124]
+    };
+    const sprite = spriteProps[type];
+    if (sprite && drawSpriteCentered(sprite[0], x + w / 2, y + h / 2, sprite[1], sprite[2])) return;
     ctx.save();
     if (type === 'console') {
       roundedRect(ctx, x, y + 8, w, h - 8, 13, '#253365', '#8da4ed', 2);
@@ -374,6 +407,14 @@
   }
 
   function drawCollectibles(time) {
+    const spriteByWord = {
+      star: 'star', moon: 'moon', sun: 'sun', planet: 'planet', rocket: 'rocket',
+      alien: 'alien', sky: 'cloud_sky', helmet: 'helmet', suit: 'astronaut_suit',
+      boots: 'boots', gloves: 'gloves', bag: 'bag', flag: 'flag', map: 'map',
+      jump: 'action_jump', fly: 'action_fly', run: 'action_run', walk: 'action_walk',
+      float: 'action_float', look: 'action_look', wave: 'action_wave'
+    };
+
     itemDefs.forEach((item, index) => {
       if (collected[item.category].has(item.key)) return;
       const pulse = 1 + Math.sin(time * .004 + index) * .08;
@@ -381,14 +422,19 @@
       ctx.globalAlpha = .22; ctx.fillStyle = '#b9f7ff';
       ctx.beginPath(); ctx.arc(item.x, item.y + 5, 24 * pulse, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1; ctx.shadowColor = '#b8f8ff'; ctx.shadowBlur = 18;
-      ctx.fillStyle = '#fff8d8'; ctx.strokeStyle = '#d9faff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(item.x, item.y, 18 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.shadowBlur = 0; ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.emoji, item.x, item.y + 1);
+      const spriteName = spriteByWord[item.key];
+      const spriteDrawn = spriteName && drawSpriteCentered(spriteName, item.x, item.y, 48 * pulse, 48 * pulse);
+      if (!spriteDrawn) {
+        ctx.fillStyle = '#fff8d8'; ctx.strokeStyle = '#d9faff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(item.x, item.y, 18 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.shadowBlur = 0; ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.emoji, item.x, item.y + 1);
+      }
+      ctx.shadowBlur = 0;
       ctx.font = '900 10px Nunito, sans-serif';
       const labelWidth = Math.max(52, ctx.measureText(item.word).width + 16);
       roundedRect(ctx, item.x - labelWidth / 2, item.y + 24, labelWidth, 19, 8, '#101944dd', '#ffffff80', 1);
-      ctx.fillStyle = '#ffffff'; ctx.fillText(item.word, item.x, item.y + 33.5);
+      ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.word, item.x, item.y + 33.5);
       ctx.restore();
     });
   }
@@ -414,6 +460,12 @@
     const x = 1800, y = 1120 - rise;
     ctx.save(); ctx.translate(x, y);
     ctx.globalAlpha = Math.min(1, rocketLaunchTimer / 600);
+    if (drawSpriteCentered('rocket', 0, 0, 66, 88)) {
+      ctx.restore();
+      ctx.save(); ctx.globalAlpha = Math.min(1, rocketLaunchTimer / 600);
+      ctx.fillStyle = '#fff3a2'; ctx.font = '1000 23px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = '#fff2a6'; ctx.shadowBlur = 15; ctx.fillText('ROCKET LAUNCHED! ✨', x, y - 92); ctx.restore();
+      return;
+    }
     ctx.shadowColor = '#ffe48a'; ctx.shadowBlur = 28;
     ctx.fillStyle = '#fff6ec'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(0, -62); ctx.quadraticCurveTo(42, -30, 29, 31); ctx.lineTo(-29, 31); ctx.quadraticCurveTo(-42, -30, 0, -62); ctx.fill(); ctx.stroke();
@@ -435,29 +487,40 @@
       ctx.fillStyle = '#050d2a55';
       ctx.beginPath(); ctx.ellipse(x, y + 23, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Colorful little space-suit body, arms and boots.
-      roundedRect(ctx, x - 14, y - 2, 28, 27, 9, npc.color, '#f4fbff', 2);
-      roundedRect(ctx, x - 21, y + 2, 8, 16, 5, npc.color, '#f4fbff', 1.5);
-      roundedRect(ctx, x + 13, y + 2, 8, 16, 5, npc.color, '#f4fbff', 1.5);
-      roundedRect(ctx, x - 11, y + 22, 9, 8, 4, '#eaf3ff', '#9db6e3', 1);
-      roundedRect(ctx, x + 2, y + 22, 9, 8, 4, '#eaf3ff', '#9db6e3', 1);
-      ctx.fillStyle = '#f4fbff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x, y - 13, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#83dced'; ctx.globalAlpha = .85;
-      ctx.beginPath(); ctx.ellipse(x + 1, y - 13, 12, 10, -.08, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = '#26345f';
-      if (npc.id === 'roboEye') {
-        ctx.beginPath(); ctx.arc(x, y - 14, 5.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#a5fbff'; ctx.beginPath(); ctx.arc(x + 1, y - 15, 2.1, 0, Math.PI * 2); ctx.fill();
-      } else {
-        ctx.beginPath(); ctx.arc(x - 4, y - 14, 1.6, 0, Math.PI * 2); ctx.arc(x + 4, y - 14, 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#53618a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y - 10, 3, .15, Math.PI - .15); ctx.stroke();
-      }
-      // A gentle waving antenna makes the bots feel alive.
-      if (npc.id !== 'captain') {
-        ctx.strokeStyle = '#dffbff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 29); ctx.lineTo(x + 3, y - 37); ctx.stroke();
-        ctx.fillStyle = '#ffe89a'; ctx.beginPath(); ctx.arc(x + 3, y - 38, 3, 0, Math.PI * 2); ctx.fill();
+      // Use dedicated pixel-art NPC portraits. Keep the old Canvas mascot as fallback.
+      const npcSpriteById = {
+        captain: 'captain_astro',
+        roboEye: 'robo_eye',
+        botGear: 'bot_gear',
+        jumpBot: 'jump_bot'
+      };
+      const npcSprite = npcSpriteById[npc.id];
+      if (!drawSpriteCentered(npcSprite, x, y - 5, 58, 76)) {
+        // Colorful little space-suit body, arms and boots.
+        roundedRect(ctx, x - 14, y - 2, 28, 27, 9, npc.color, '#f4fbff', 2);
+        roundedRect(ctx, x - 21, y + 2, 8, 16, 5, npc.color, '#f4fbff', 1.5);
+        roundedRect(ctx, x + 13, y + 2, 8, 16, 5, npc.color, '#f4fbff', 1.5);
+        roundedRect(ctx, x - 11, y + 22, 9, 8, 4, '#eaf3ff', '#9db6e3', 1);
+        roundedRect(ctx, x + 2, y + 22, 9, 8, 4, '#eaf3ff', '#9db6e3', 1);
+        ctx.fillStyle = '#f4fbff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y - 13, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#83dced'; ctx.globalAlpha = .85;
+        ctx.beginPath(); ctx.ellipse(x + 1, y - 13, 12, 10, -.08, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#26345f';
+        if (npc.id === 'roboEye') {
+          ctx.beginPath(); ctx.arc(x, y - 14, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#a5fbff'; ctx.beginPath(); ctx.arc(x + 1, y - 15, 2.1, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(x - 4, y - 14, 1.6, 0, Math.PI * 2); ctx.arc(x + 4, y - 14, 1.6, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#53618a'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(x, y - 10, 3, .15, Math.PI - .15); ctx.stroke();
+        }
+        // A gentle waving antenna makes the bots feel alive.
+        if (npc.id !== 'captain') {
+          ctx.strokeStyle = '#dffbff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 29); ctx.lineTo(x + 3, y - 37); ctx.stroke();
+          ctx.fillStyle = '#ffe89a'; ctx.beginPath(); ctx.arc(x + 3, y - 38, 3, 0, Math.PI * 2); ctx.fill();
+        }
+
       }
 
       // Quest bubble: ! means new, sparkle means accepted, and check means completed.
@@ -483,41 +546,65 @@
     const bob = player.moving ? Math.sin(player.walkTime * 13) * 2.5 : Math.sin(time * .0025) * 1.8;
     const x = player.x, y = player.y + bob;
     ctx.save();
-    // Soft shadow.
-    ctx.fillStyle = '#050d2a66'; ctx.beginPath(); ctx.ellipse(x, y + 18, 19, 8, 0, 0, Math.PI * 2); ctx.fill();
-    // Backpack.
-    roundedRect(ctx, x - 15, y - 5, 30, 25, 8, '#dce9ff', '#7189bd', 2);
-    roundedRect(ctx, x - 19, y + 1, 7, 14, 4, colors.shade, '#c7e7ff', 1);
-    roundedRect(ctx, x + 12, y + 1, 7, 14, 4, colors.shade, '#c7e7ff', 1);
-    // Legs and boots.
-    const legSwing = player.moving ? Math.sin(player.walkTime * 13) * 4 : 0;
-    roundedRect(ctx, x - 10 + legSwing * .35, y + 12, 8, 12, 4, colors.shade, '#d9edff', 1);
-    roundedRect(ctx, x + 2 - legSwing * .35, y + 12, 8, 12, 4, colors.shade, '#d9edff', 1);
-    roundedRect(ctx, x - 12 + legSwing * .35, y + 21, 12, 7, 4, '#e8f1ff', '#9eb7e6', 1);
-    roundedRect(ctx, x + 1 - legSwing * .35, y + 21, 12, 7, 4, '#e8f1ff', '#9eb7e6', 1);
-    // Suit body.
-    roundedRect(ctx, x - 15, y - 5, 30, 25, 9, colors.suit, '#edf6ff', 2);
-    roundedRect(ctx, x - 5, y + 2, 10, 10, 3, colors.trim, '#ffffffaa', 1);
-    // Arms.
-    const armSwing = player.moving ? Math.sin(player.walkTime * 13 + Math.PI) * 4 : 0;
-    roundedRect(ctx, x - 22, y - 2 + armSwing, 9, 17, 5, colors.shade, '#e4f4ff', 1);
-    roundedRect(ctx, x + 13, y - 2 - armSwing, 9, 17, 5, colors.shade, '#e4f4ff', 1);
-    // Helmet with face window.
-    ctx.fillStyle = '#eaf8ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(x, y - 15, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#83d8e9'; ctx.globalAlpha = .8;
-    ctx.beginPath(); ctx.ellipse(x + 1, y - 15, 12, 10, -.12, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = '#293760';
+    // Soft shadow under both sprite and fallback character.
+    ctx.fillStyle = '#050d2a66'; ctx.beginPath(); ctx.ellipse(x, y + 24, 19, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    const color = ['blue', 'red', 'yellow', 'purple'].includes(profile.color) ? profile.color : 'blue';
+    const movingSuffix = player.moving ? 'walk' : 'idle';
+    let spriteName = `astronaut_${color}_${movingSuffix}`;
+    let flipX = false;
     if (player.facing === 'up') {
-      ctx.beginPath(); ctx.arc(x - 4, y - 16, 1.5, 0, Math.PI * 2); ctx.arc(x + 4, y - 16, 1.5, 0, Math.PI * 2); ctx.fill();
-    } else {
-      const look = player.facing === 'left' ? -2 : player.facing === 'right' ? 2 : 0;
-      ctx.beginPath(); ctx.arc(x - 4 + look, y - 16, 1.7, 0, Math.PI * 2); ctx.arc(x + 4 + look, y - 16, 1.7, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#52618a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y - 12, 3, .15, Math.PI - .15); ctx.stroke();
+      const backName = `astronaut_${color}_back`;
+      if (getSprite(backName)) spriteName = backName;
+    } else if (player.facing === 'left') {
+      if (color === 'blue' && getSprite('astronaut_blue_profile_left')) spriteName = 'astronaut_blue_profile_left';
+      else if (color === 'red' && getSprite('astronaut_red_profile')) { spriteName = 'astronaut_red_profile'; flipX = true; }
+      else flipX = true;
+    } else if (player.facing === 'right') {
+      if (color === 'blue' && getSprite('astronaut_blue_profile_right')) spriteName = 'astronaut_blue_profile_right';
+      else if (color === 'red' && getSprite('astronaut_red_profile')) spriteName = 'astronaut_red_profile';
     }
-    // Suit badge.
-    ctx.fillStyle = '#fff1a7'; ctx.beginPath(); ctx.arc(x + 10, y + 5, 3, 0, Math.PI * 2); ctx.fill();
+
+    const sprite = getSprite(spriteName);
+    if (sprite) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      if (flipX) {
+        ctx.translate(x * 2, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(sprite, x - 30, y - 43, 60, 76);
+      ctx.restore();
+    } else {
+      // Procedural fallback keeps the game visible while sprites are loading.
+      roundedRect(ctx, x - 15, y - 5, 30, 25, 8, '#dce9ff', '#7189bd', 2);
+      roundedRect(ctx, x - 19, y + 1, 7, 14, 4, colors.shade, '#c7e7ff', 1);
+      roundedRect(ctx, x + 12, y + 1, 7, 14, 4, colors.shade, '#c7e7ff', 1);
+      const legSwing = player.moving ? Math.sin(player.walkTime * 13) * 4 : 0;
+      roundedRect(ctx, x - 10 + legSwing * .35, y + 12, 8, 12, 4, colors.shade, '#d9edff', 1);
+      roundedRect(ctx, x + 2 - legSwing * .35, y + 12, 8, 12, 4, colors.shade, '#d9edff', 1);
+      roundedRect(ctx, x - 12 + legSwing * .35, y + 21, 12, 7, 4, '#e8f1ff', '#9eb7e6', 1);
+      roundedRect(ctx, x + 1 - legSwing * .35, y + 21, 12, 7, 4, '#e8f1ff', '#9eb7e6', 1);
+      roundedRect(ctx, x - 15, y - 5, 30, 25, 9, colors.suit, '#edf6ff', 2);
+      roundedRect(ctx, x - 5, y + 2, 10, 10, 3, colors.trim, '#ffffffaa', 1);
+      const armSwing = player.moving ? Math.sin(player.walkTime * 13 + Math.PI) * 4 : 0;
+      roundedRect(ctx, x - 22, y - 2 + armSwing, 9, 17, 5, colors.shade, '#e4f4ff', 1);
+      roundedRect(ctx, x + 13, y - 2 - armSwing, 9, 17, 5, colors.shade, '#e4f4ff', 1);
+      ctx.fillStyle = '#eaf8ff'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y - 15, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#83d8e9'; ctx.globalAlpha = .8;
+      ctx.beginPath(); ctx.ellipse(x + 1, y - 15, 12, 10, -.12, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#293760';
+      if (player.facing === 'up') {
+        ctx.beginPath(); ctx.arc(x - 4, y - 16, 1.5, 0, Math.PI * 2); ctx.arc(x + 4, y - 16, 1.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const look = player.facing === 'left' ? -2 : player.facing === 'right' ? 2 : 0;
+        ctx.beginPath(); ctx.arc(x - 4 + look, y - 16, 1.7, 0, Math.PI * 2); ctx.arc(x + 4 + look, y - 16, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#52618a'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.arc(x, y - 12, 3, .15, Math.PI - .15); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff1a7'; ctx.beginPath(); ctx.arc(x + 10, y + 5, 3, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.restore();
   }
 
