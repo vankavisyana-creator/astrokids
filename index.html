@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111b45">
+  <title>AstroKids: Space Word Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vocab.js" defer></script>
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main id="app">
+    <section id="gameShell" class="game-shell" aria-label="AstroKids Space Word Explorer">
+      <canvas id="gameCanvas" aria-label="Peta petualangan luar angkasa"></canvas>
+
+      <header class="hud-top">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">✦</div>
+          <div>
+            <div class="brand-title">AstroKids</div>
+            <div class="brand-subtitle">SPACE WORD EXPLORER</div>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="hud-pill"><span class="pill-dot"></span><span id="areaName">Markas Utama</span></div>
+          <div class="hud-pill xp-pill"><span aria-hidden="true">⭐</span><span id="rankName">Cadet</span><span class="pill-divider"></span><strong id="xpValue">0 XP</strong></div>
+        </div>
+        <div class="player-chip">
+          <div class="player-chip-avatar" id="playerChipAvatar">🚀</div>
+          <div class="player-chip-copy"><strong id="playerName">Astronaut</strong><small id="playerClass">Kelas 1</small></div>
+        </div>
+      </header>
+
+      <aside class="explore-card" aria-label="Area penjelajahan">
+        <div class="explore-card-heading"><span>🪐</span> GALAKSI YANG DIJELAJAHI</div>
+        <div class="area-progress" id="areaProgress">
+          <div class="area-progress-row" data-area="base"><span class="area-icon">🏠</span><span>Markas</span><span class="area-check">○</span></div>
+          <div class="area-progress-row" data-area="observatory"><span class="area-icon">🔭</span><span>Dek Teleskop</span><span class="area-check">○</span></div>
+          <div class="area-progress-row" data-area="gear"><span class="area-icon">🧰</span><span>Ruang Gear</span><span class="area-check">○</span></div>
+          <div class="area-progress-row" data-area="launch"><span class="area-icon">🚀</span><span>Launch Pad</span><span class="area-check">○</span></div>
+        </div>
+        <div class="explore-footnote">Kunjungi semua area untuk menjelajahi galaksi!</div>
+        <div class="quest-divider"></div>
+        <div class="explore-card-heading quest-heading"><span>📜</span> MISI TEMAN GALAKSI</div>
+        <div class="quest-progress" id="questProgress">
+          <div class="quest-progress-row" data-quest="captain"><span class="quest-npc-icon">👨‍🚀</span><span>Kapten Astro</span><span class="quest-state">!</span></div>
+          <div class="quest-progress-row" data-quest="roboEye"><span class="quest-npc-icon">🤖</span><span>Robo-Eye</span><span class="quest-state">!</span></div>
+          <div class="quest-progress-row" data-quest="botGear"><span class="quest-npc-icon">🛠️</span><span>Bot-Gear</span><span class="quest-state">!</span></div>
+          <div class="quest-progress-row" data-quest="jumpBot"><span class="quest-npc-icon">🦾</span><span>Jump-Bot</span><span class="quest-state">!</span></div>
+        </div>
+        <div class="explore-footnote quest-footnote">Dekati teman lalu tekan E / AKSI untuk bicara.</div>
+      </aside>
+
+      <div class="mini-map-card">
+        <div class="mini-map-title">PETA GALAKSI</div>
+        <canvas id="miniMap" width="180" height="124" aria-label="Peta mini empat area"></canvas>
+        <div class="mini-map-legend"><span class="legend-player"></span> Kamu</div>
+      </div>
+
+      <div class="bottom-hint" id="bottomHint">
+        <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+        <span class="hint-label">atau tombol panah untuk bergerak</span>
+        <span class="hint-separator">•</span><span class="keycap keycap-wide">E</span><span class="hint-label">interaksi</span>
+      </div>
+
+      <div class="mobile-controls" aria-label="Kontrol layar sentuh">
+        <div class="joystick" id="joystick" role="application" aria-label="Joystick gerak">
+          <div class="joystick-ring"></div>
+          <div class="joystick-knob" id="joystickKnob"></div>
+        </div>
+        <button class="interact-button" id="interactButton" type="button" aria-label="Interaksi">
+          <span class="interact-star">✦</span><span>AKSI</span>
+        </button>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      <div class="npc-hint" id="npcHint" aria-live="polite"></div>
+
+      <div class="dialog-overlay" id="npcDialog" aria-hidden="true">
+        <section class="npc-dialog-card" role="dialog" aria-modal="true" aria-labelledby="npcDialogName">
+          <div class="dialog-stars" aria-hidden="true">✦　✧　✦</div>
+          <button class="dialog-close" id="closeNpcDialog" type="button" aria-label="Tutup dialog">×</button>
+          <div class="dialog-npc-avatar" id="npcDialogAvatar">👨‍🚀</div>
+          <p class="dialog-eyebrow" id="npcDialogTitle">Pemandu Markas</p>
+          <h2 id="npcDialogName">Kapten Astro</h2>
+          <div class="dialog-lesson" id="npcDialogLesson">Kita akan belajar bersama!</div>
+          <p class="dialog-english" id="npcDialogEnglish">Hello, astronaut!</p>
+          <p class="dialog-indonesian" id="npcDialogIndonesian">Halo, astronaut!</p>
+          <div class="dialog-objective">
+            <strong id="npcQuestTitle">Misi</strong>
+            <span id="npcQuestObjective">Jelajahi galaksi.</span>
+          </div>
+          <div class="dialog-actions">
+            <button class="listen-button" id="speakNpcButton" type="button"><span>🔊</span> DENGARKAN</button>
+            <button class="quest-accept-button" id="acceptNpcQuest" type="button">MULAI MISI ✦</button>
+          </div>
+          <div class="dialog-note">Gunakan tombol suara untuk mendengar pengucapan bahasa Inggris.</div>
+        </section>
+      </div>
+
+      <div class="setup-overlay" id="setupOverlay">
+        <section class="setup-card">
+          <div class="setup-stars" aria-hidden="true">✦　·　✧　·　✦</div>
+          <div class="setup-logo"><span>🚀</span></div>
+          <p class="eyebrow">MISI PENJELAJAHAN DIMULAI</p>
+          <h1>Halo, Astronaut Kecil!</h1>
+          <p class="setup-intro">Siapkan avatarmu dan jelajahi Stasiun Galaksi Ceria.</p>
+          <form id="profileForm">
+            <div class="form-grid">
+              <label class="field-label">Nama astronaut
+                <input id="nameInput" name="name" maxlength="18" placeholder="Contoh: Bintang" autocomplete="given-name" required>
+              </label>
+              <label class="field-label">Kelas
+                <input id="classInput" name="className" maxlength="16" placeholder="Contoh: 1A" value="1" required>
+              </label>
+            </div>
+            <fieldset class="choice-group">
+              <legend>Pilih astronautmu</legend>
+              <div class="gender-options">
+                <button class="choice-button gender-choice selected" type="button" data-gender="girl"><span class="choice-emoji">👩‍🚀</span><span>Perempuan</span></button>
+                <button class="choice-button gender-choice" type="button" data-gender="boy"><span class="choice-emoji">👨‍🚀</span><span>Laki-laki</span></button>
+              </div>
+            </fieldset>
+            <fieldset class="choice-group color-group">
+              <legend>Warna baju luar angkasa</legend>
+              <div class="color-options">
+                <button class="color-swatch selected" type="button" data-color="blue" aria-label="Biru" title="Biru"><span></span></button>
+                <button class="color-swatch" type="button" data-color="red" aria-label="Merah" title="Merah"><span></span></button>
+                <button class="color-swatch" type="button" data-color="yellow" aria-label="Kuning" title="Kuning"><span></span></button>
+                <button class="color-swatch" type="button" data-color="purple" aria-label="Ungu" title="Ungu"><span></span></button>
+              </div>
+            </fieldset>
+            <button class="start-button" type="submit">MULAI PETUALANGAN <span>✦</span></button>
+          </form>
+          <div class="setup-note">🌟 Progres petualangan disimpan otomatis di perangkat ini.</div>
+        </section>
+      </div>
+
+      <div class="pause-chip" id="pauseChip"><span>⏸</span> Petualangan dijeda</div>
+    </section>
+  </main>
+</body>
+</html>
