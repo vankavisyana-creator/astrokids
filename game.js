@@ -16,6 +16,8 @@
   const PLAYER_RADIUS = 15;
   const SPEED = 225;
   const SAVE_KEY = 'astrokids-space-word-explorer-v1';
+  const RESULTS_KEY = 'astrokids-student-results-v1';
+  const PATTERN_PUZZLES = { see: [4, 5, 7], have: [3, 6, 8], can: [1, 2, 9] };
   const roomDefs = [
     { id: 'base', x: 80, y: 90, w: 1000, h: 650, fill: '#25396f', edge: '#678bd5', tile: '#38508a', accent: '#83dced' },
     { id: 'observatory', x: 1320, y: 90, w: 1000, h: 650, fill: '#433b7b', edge: '#a28fe8', tile: '#5a4e91', accent: '#f4a9e7' },
@@ -114,6 +116,59 @@
   const npcDialog = $('npcDialog');
   const npcHint = $('npcHint');
   let activeNpc = null;
+
+  // Stage 3 learning state. Collectibles are placed directly in their themed rooms.
+  const ITEM_POSITIONS = {
+    celestial: [[1435, 390], [1655, 390], [2190, 255], [1990, 390], [2185, 600], [1455, 635], [1780, 640]],
+    equipment: [[445, 1175], [585, 1435], [940, 1180], [145, 1195], [420, 1450], [955, 1430], [680, 1450]],
+    actions: [[1450, 1215], [1540, 1435], [1650, 1400], [1960, 1440], [2210, 1430], [1440, 1035], [2200, 1030]]
+  };
+  const SENTENCE_EXAMPLES = {
+    celestial: { star: 'I see a star.', moon: 'I see the moon.', sun: 'I see the sun.', planet: 'I see a planet.', rocket: 'I see a rocket.', alien: 'I see a green alien.', sky: 'I see the sky.' },
+    equipment: { helmet: 'I have a helmet.', suit: 'I have a suit.', boots: 'I have boots.', gloves: 'I have gloves.', bag: 'I have a red bag.', flag: 'I have a flag.', map: 'I have a map.' },
+    actions: { jump: 'I can jump.', fly: 'I can fly.', run: 'I can run.', walk: 'I can walk.', float: 'I can float.', look: 'I can look.', wave: 'I can wave.' }
+  };
+  const CATEGORY_LABELS = { celestial: 'BENDA LANGIT', equipment: 'PERLENGKAPAN ASTRONAUT', actions: 'AKSI ASTRONAUT' };
+  const itemDefs = [];
+  Object.entries(window.ASTRO_DATA?.vocabulary || {}).forEach(([category, entries]) => {
+    (entries || []).forEach((entry, index) => {
+      const key = entry.word.toLowerCase();
+      const position = ITEM_POSITIONS[category]?.[index] || [500, 500];
+      itemDefs.push({
+        id: `${category}:${key}`, key, category, word: entry.word, translation: entry.translation, emoji: entry.emoji,
+        x: position[0], y: position[1], sentence: SENTENCE_EXAMPLES[category]?.[key] || ''
+      });
+    });
+  });
+  const stations = [
+    { id: 'practice', x: 895, y: 1435, area: 'gear', emoji: '🧩', label: 'LAB KALIMAT', color: '#8edeea' },
+    { id: 'boss', x: 1810, y: 1270, area: 'launch', emoji: '🚀', label: 'MESIN ROKET', color: '#ffc77f' }
+  ];
+  const collected = { celestial: new Set(), equipment: new Set(), actions: new Set() };
+  const solvedPuzzles = new Set();
+  let activeItem = null;
+  let activePuzzle = null;
+  let puzzleQueue = [];
+  let puzzleQueueIndex = 0;
+  let puzzleMode = 'practice';
+  let puzzleSlots = [];
+  let puzzleCompleteCurrent = false;
+  let dragState = null;
+  let rocketLaunchTimer = 0;
+  let startedAt = 0;
+  let completedAt = null;
+  let pendingFinalResult = false;
+  let completionReportShown = false;
+  let assessment = createEmptyAssessment();
+
+  function createEmptyAssessment() {
+    return {
+      puzzleAttempts: 0,
+      puzzleCorrect: 0,
+      patternAttempts: { see: 0, have: 0, can: 0 },
+      patternCorrect: { see: 0, have: 0, can: 0 }
+    };
+  }
 
   function resize() {
     const rect = canvas.getBoundingClientRect();
@@ -316,6 +371,59 @@
       ctx.beginPath(); ctx.ellipse(obj.x + obj.w / 2, obj.y + obj.h + 5, obj.w * .46, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
       drawSolidObject(obj, time);
     });
+  }
+
+  function drawCollectibles(time) {
+    itemDefs.forEach((item, index) => {
+      if (collected[item.category].has(item.key)) return;
+      const pulse = 1 + Math.sin(time * .004 + index) * .08;
+      ctx.save();
+      ctx.globalAlpha = .22; ctx.fillStyle = '#b9f7ff';
+      ctx.beginPath(); ctx.arc(item.x, item.y + 5, 24 * pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.shadowColor = '#b8f8ff'; ctx.shadowBlur = 18;
+      ctx.fillStyle = '#fff8d8'; ctx.strokeStyle = '#d9faff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(item.x, item.y, 18 * pulse, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.shadowBlur = 0; ctx.font = '22px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.emoji, item.x, item.y + 1);
+      ctx.font = '900 10px Nunito, sans-serif';
+      const labelWidth = Math.max(52, ctx.measureText(item.word).width + 16);
+      roundedRect(ctx, item.x - labelWidth / 2, item.y + 24, labelWidth, 19, 8, '#101944dd', '#ffffff80', 1);
+      ctx.fillStyle = '#ffffff'; ctx.fillText(item.word, item.x, item.y + 33.5);
+      ctx.restore();
+    });
+  }
+
+  function drawStations(time) {
+    stations.forEach((station) => {
+      const bob = Math.sin(time * .002 + station.x) * 2;
+      ctx.save(); ctx.translate(station.x, station.y + bob);
+      ctx.shadowColor = station.color; ctx.shadowBlur = 18;
+      roundedRect(ctx, -43, -30, 86, 60, 15, '#19285c', '#ffffff', 2);
+      ctx.shadowBlur = 0; roundedRect(ctx, -32, -20, 64, 29, 9, station.color, '#ffffffaa', 1);
+      ctx.font = '25px "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(station.emoji, 0, -5);
+      ctx.fillStyle = '#ffffff'; ctx.font = '1000 9px Nunito, sans-serif'; ctx.fillText(station.label, 0, 20);
+      ctx.restore();
+    });
+  }
+
+  function drawRocketLaunch(time) {
+    if (rocketLaunchTimer <= 0) return;
+    const progress = 1 - rocketLaunchTimer / 6500;
+    const rise = progress * 245;
+    const x = 1800, y = 1120 - rise;
+    ctx.save(); ctx.translate(x, y);
+    ctx.globalAlpha = Math.min(1, rocketLaunchTimer / 600);
+    ctx.shadowColor = '#ffe48a'; ctx.shadowBlur = 28;
+    ctx.fillStyle = '#fff6ec'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, -62); ctx.quadraticCurveTo(42, -30, 29, 31); ctx.lineTo(-29, 31); ctx.quadraticCurveTo(-42, -30, 0, -62); ctx.fill(); ctx.stroke();
+    ctx.shadowBlur = 0; ctx.fillStyle = '#f28ca9';
+    ctx.beginPath(); ctx.moveTo(-27, 13); ctx.lineTo(-47, 42); ctx.lineTo(-23, 35); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(27, 13); ctx.lineTo(47, 42); ctx.lineTo(23, 35); ctx.fill();
+    ctx.fillStyle = '#79dfea'; ctx.beginPath(); ctx.arc(0, -5, 12, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#ffd76d'; ctx.beginPath(); ctx.moveTo(-12, 34); ctx.quadraticCurveTo(0, 95 + Math.sin(time * .035) * 10, 12, 34); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha = Math.min(1, rocketLaunchTimer / 600); ctx.fillStyle = '#fff3a2'; ctx.font = '1000 23px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = '#fff2a6'; ctx.shadowBlur = 15; ctx.fillText('ROCKET LAUNCHED! ✨', x, y - 92); ctx.restore();
   }
 
   function drawNPCs(time) {
@@ -524,14 +632,38 @@
     return nearestDistance <= 92 ? nearest : null;
   }
 
+  function getNearbyCollectible() {
+    let nearest = null, nearestDistance = Infinity;
+    for (const item of itemDefs) {
+      if (collected[item.category].has(item.key)) continue;
+      const distance = Math.hypot(player.x - item.x, player.y - item.y);
+      if (distance < nearestDistance) { nearest = item; nearestDistance = distance; }
+    }
+    return nearestDistance <= 76 ? nearest : null;
+  }
+
+  function getNearbyStation() {
+    let nearest = null, nearestDistance = Infinity;
+    for (const station of stations) {
+      const distance = Math.hypot(player.x - station.x, player.y - station.y);
+      if (distance < nearestDistance) { nearest = station; nearestDistance = distance; }
+    }
+    return nearestDistance <= 92 ? nearest : null;
+  }
+
   function updateNpcHint() {
-    if (!isStarted || isPaused || npcDialog.classList.contains('open')) {
+    const learningOpen = $('wordDialog').classList.contains('open') || $('puzzleDialog').classList.contains('open');
+    if (!isStarted || isPaused || learningOpen || npcDialog.classList.contains('open')) {
       npcHint.classList.remove('show');
       return;
     }
     const npc = getNearbyNpc();
-    if (!npc) { npcHint.classList.remove('show'); return; }
-    npcHint.textContent = `✦  Tekan E / AKSI untuk bicara dengan ${npc.name}`;
+    const item = getNearbyCollectible();
+    const station = getNearbyStation();
+    if (npc) npcHint.textContent = `✦ Tekan E / AKSI untuk bicara dengan ${npc.name}`;
+    else if (item) npcHint.textContent = `🎒 Tekan E / AKSI untuk belajar ${item.word}`;
+    else if (station) npcHint.textContent = station.id === 'practice' ? '🧩 Tekan E / AKSI untuk membuka Lab Kalimat' : '🚀 Tekan E / AKSI untuk menyalakan Mesin Roket';
+    else { npcHint.classList.remove('show'); return; }
     npcHint.classList.add('show');
   }
 
@@ -579,6 +711,246 @@
     $('closeNpcDialog').focus();
   }
 
+  function pauseForLearning() {
+    isPaused = true; keys = Object.create(null); joystickVector = { x: 0, y: 0 };
+    joystickKnob.style.transform = 'translate(-50%, -50%)';
+    npcHint.classList.remove('show'); $('pauseChip').classList.remove('show');
+  }
+
+  function openWordDialog(item) {
+    if (!item) return;
+    activeItem = item; pauseForLearning();
+    $('wordCardCategory').textContent = CATEGORY_LABELS[item.category] || 'KOSAKATA';
+    $('wordCardEmoji').textContent = item.emoji;
+    $('wordCardTitle').textContent = item.word;
+    $('wordCardTranslation').textContent = item.translation;
+    $('wordCardSentence').textContent = item.sentence;
+    const already = collected[item.category].has(item.key);
+    $('collectWordButton').disabled = already;
+    $('collectWordButton').textContent = already ? 'SUDAH DI DALAM TAS ✓' : 'MASUKKAN KE TAS 🎒';
+    $('wordCardNote').textContent = already ? 'Kata ini sudah kamu kumpulkan.' : 'Dengarkan, ucapkan, lalu kumpulkan!';
+    $('wordDialog').classList.add('open'); $('wordDialog').setAttribute('aria-hidden', 'false');
+    $('closeWordDialog').focus();
+  }
+
+  function closeWordDialog() {
+    $('wordDialog').classList.remove('open'); $('wordDialog').setAttribute('aria-hidden', 'true');
+    activeItem = null; isPaused = false;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    saveGame(); updateNpcHint();
+  }
+
+  function countCollected(category) { return collected[category].size; }
+  function countSolved(ids) { return ids.filter((id) => solvedPuzzles.has(id)).length; }
+
+  function updateLearningProgress() {
+    $('celestialCount').textContent = `${Math.min(countCollected('celestial'), 4)}/4`;
+    $('equipmentCount').textContent = `${countCollected('equipment')}/7`;
+    $('actionCount').textContent = `${countCollected('actions')}/7`;
+    $('puzzleCount').textContent = `${solvedPuzzles.size}/9`;
+  }
+
+  function maybeCompleteLearningQuest(id) {
+    if (questStates[id] !== 'accepted') return;
+    let ready = false;
+    if (id === 'roboEye') ready = countCollected('celestial') >= 4;
+    if (id === 'botGear') ready = countCollected('equipment') >= 7 && countSolved([1, 2, 3, 4, 5, 6]) === 6;
+    if (id === 'jumpBot') ready = countCollected('actions') >= 7 && countSolved([7, 8, 9]) === 3;
+    if (!ready) return;
+    questStates[id] = 'complete'; xp += 12; updateXpUI(); updateQuestProgress();
+    const npc = npcDefs.find((entry) => entry.id === id);
+    showToast(`🌟 Misi ${npc?.name || 'teman'} selesai! +12 XP`, 3200);
+  }
+
+  function collectActiveWord() {
+    if (!activeItem) return;
+    const item = activeItem;
+    if (collected[item.category].has(item.key)) { closeWordDialog(); return; }
+    collected[item.category].add(item.key);
+    xp += 2; updateXpUI(); updateLearningProgress();
+    showToast(`✨ ${item.word} masuk ke tas! +2 XP`);
+    if (item.category === 'celestial') maybeCompleteLearningQuest('roboEye');
+    if (item.category === 'equipment') maybeCompleteLearningQuest('botGear');
+    if (item.category === 'actions') maybeCompleteLearningQuest('jumpBot');
+    closeWordDialog();
+    if (item.category === 'celestial' && countCollected('celestial') === 4) showToast('🌠 Hebat! Empat benda langit sudah terkumpul.');
+    if (item.category === 'equipment' && countCollected('equipment') === 7) showToast('🎒 Semua perlengkapan terkumpul! Cari Lab Kalimat di ruang Gear.');
+    if (item.category === 'actions' && countCollected('actions') === 7) showToast('🦘 Semua kata aksi dipelajari! Mesin Roket menunggumu.');
+    saveGame();
+  }
+
+  function renderPuzzleBoard() {
+    const slotWrap = $('sentenceSlots'); const bank = $('wordBank');
+    slotWrap.innerHTML = ''; bank.innerHTML = '';
+    const words = activePuzzle ? activePuzzle.words : [];
+    puzzleSlots.forEach((tokenIndex, slotIndex) => {
+      const slot = document.createElement('button'); slot.type = 'button'; slot.className = `word-slot${tokenIndex !== null ? ' filled' : ''}`;
+      slot.dataset.slotIndex = String(slotIndex); slot.textContent = tokenIndex === null ? '___' : words[tokenIndex];
+      slot.setAttribute('aria-label', tokenIndex === null ? `Kotak kata ${slotIndex + 1}, kosong` : `Keluarkan kata ${words[tokenIndex]}`);
+      slot.addEventListener('click', () => { if (puzzleCompleteCurrent) return; puzzleSlots[slotIndex] = null; renderPuzzleBoard(); });
+      slotWrap.appendChild(slot);
+    });
+    words.forEach((word, tokenIndex) => {
+      const used = puzzleSlots.includes(tokenIndex);
+      const chip = document.createElement('button'); chip.type = 'button';
+      chip.className = `word-chip${used ? ' used' : ''}`; chip.textContent = word; chip.disabled = used || puzzleCompleteCurrent;
+      chip.dataset.tokenIndex = String(tokenIndex); chip.setAttribute('aria-label', `Kata ${word}`);
+      chip.addEventListener('pointerdown', (event) => startWordDrag(event, tokenIndex));
+      chip.addEventListener('click', (event) => { if (event.detail === 0 && !used && !puzzleCompleteCurrent) placeTokenInFirstEmpty(tokenIndex); });
+      bank.appendChild(chip);
+    });
+  }
+
+  function placeTokenInFirstEmpty(tokenIndex) {
+    if (puzzleCompleteCurrent || puzzleSlots.includes(tokenIndex)) return;
+    const empty = puzzleSlots.indexOf(null);
+    if (empty < 0) return;
+    puzzleSlots[empty] = tokenIndex; renderPuzzleBoard();
+  }
+
+  function startWordDrag(event, tokenIndex) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (!activePuzzle || puzzleCompleteCurrent || puzzleSlots.includes(tokenIndex)) return;
+    event.preventDefault();
+    const ghost = document.createElement('div'); ghost.className = 'drag-ghost';
+    ghost.textContent = activePuzzle.words[tokenIndex]; ghost.style.left = `${event.clientX}px`; ghost.style.top = `${event.clientY}px`;
+    document.body.appendChild(ghost);
+    dragState = { pointerId: event.pointerId, tokenIndex, startX: event.clientX, startY: event.clientY, moved: false, ghost };
+    window.addEventListener('pointermove', moveWordDrag);
+    window.addEventListener('pointerup', endWordDrag, { once: true });
+    window.addEventListener('pointercancel', cancelWordDrag, { once: true });
+  }
+
+  function moveWordDrag(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    if (Math.hypot(event.clientX - dragState.startX, event.clientY - dragState.startY) > 7) dragState.moved = true;
+    dragState.ghost.style.left = `${event.clientX}px`; dragState.ghost.style.top = `${event.clientY}px`;
+  }
+
+  function endWordDrag(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    const state = dragState; dragState = null;
+    window.removeEventListener('pointermove', moveWordDrag); state.ghost.remove();
+    if (state.moved) {
+      const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.word-slot');
+      if (target && $('sentenceSlots').contains(target)) {
+        const slotIndex = Number(target.dataset.slotIndex);
+        if (Number.isInteger(slotIndex) && puzzleSlots[slotIndex] === null) puzzleSlots[slotIndex] = state.tokenIndex;
+        else placeTokenInFirstEmpty(state.tokenIndex);
+      } else { placeTokenInFirstEmpty(state.tokenIndex); }
+    } else { placeTokenInFirstEmpty(state.tokenIndex); }
+    renderPuzzleBoard();
+  }
+
+  function cancelWordDrag(event) {
+    if (!dragState || event.pointerId !== dragState.pointerId) return;
+    window.removeEventListener('pointermove', moveWordDrag); dragState.ghost.remove(); dragState = null;
+  }
+
+  function showPuzzleAtQueueIndex() {
+    activePuzzle = puzzleQueue[puzzleQueueIndex];
+    if (!activePuzzle) { closePuzzleDialog(); return; }
+    puzzleSlots = activePuzzle.words.map(() => null); puzzleCompleteCurrent = false;
+    $('puzzleEyebrow').textContent = puzzleMode === 'boss' ? 'FINAL BOSS · MESIN ROKET' : 'ASTRO SENTENCE LAB';
+    $('puzzleTitle').textContent = puzzleMode === 'boss' ? `Nyalakan Mesin ${activePuzzle.machine}!` : 'Susun Kalimat!';
+    $('puzzleSubtitle').textContent = puzzleMode === 'boss' ? 'Susun kata dengan urutan yang tepat untuk menyalakan mesin.' : 'Tarik kata ke kotak sesuai urutan kalimat.';
+    const total = puzzleQueue.length;
+    $('puzzleStepLabel').textContent = puzzleMode === 'boss' ? `Mesin ${activePuzzle.machine} dari 3` : `Latihan ${puzzleQueueIndex + 1} dari ${total}`;
+    $('puzzleDifficulty').textContent = activePuzzle.level === 'easy' ? 'MUDAH' : activePuzzle.level === 'medium' ? 'SEDANG' : 'FINAL BOSS';
+    $('puzzleFeedback').className = 'puzzle-feedback'; $('puzzleFeedback').textContent = 'Ayo susun kata-katanya!';
+    $('checkPuzzleButton').textContent = 'PERIKSA ✨'; $('checkPuzzleButton').disabled = false;
+    renderPuzzleBoard();
+  }
+
+  function openPuzzleSequence(mode) {
+    puzzleMode = mode;
+    const ids = mode === 'boss' ? [7, 8, 9] : [1, 2, 3, 4, 5, 6];
+    puzzleQueue = (window.ASTRO_DATA?.puzzles || []).filter((puzzle) => ids.includes(puzzle.id) && !solvedPuzzles.has(puzzle.id));
+    puzzleQueueIndex = 0;
+    if (!puzzleQueue.length) { showToast(mode === 'boss' ? 'Semua mesin roket sudah aktif! 🚀' : 'Semua latihan kalimat sudah selesai! 🌟'); return; }
+    pauseForLearning(); $('puzzleDialog').classList.add('open'); $('puzzleDialog').setAttribute('aria-hidden', 'false');
+    showPuzzleAtQueueIndex(); $('closePuzzleDialog').focus();
+  }
+
+  function closePuzzleDialog() {
+    $('puzzleDialog').classList.remove('open'); $('puzzleDialog').setAttribute('aria-hidden', 'true');
+    activePuzzle = null; puzzleQueue = []; puzzleSlots = []; isPaused = false;
+    if (dragState?.ghost) dragState.ghost.remove(); dragState = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    updateLearningProgress(); updateNpcHint(); saveGame();
+  }
+
+  function advancePuzzle() {
+    if (puzzleQueueIndex < puzzleQueue.length - 1) { puzzleQueueIndex += 1; showPuzzleAtQueueIndex(); return; }
+    const wasBoss = puzzleMode === 'boss';
+    closePuzzleDialog();
+    maybeCompleteLearningQuest('botGear'); maybeCompleteLearningQuest('jumpBot');
+    if (wasBoss && countSolved([7, 8, 9]) === 3) {
+      rocketLaunchTimer = 6500;
+      completedAt = completedAt || Date.now();
+      pendingFinalResult = true;
+      completionReportShown = false;
+      showToast('🚀 SEMUA MESIN AKTIF! Roket meluncur ke luar angkasa!', 4200);
+    } else if (!wasBoss) {
+      showToast('🎉 Enam latihan selesai! Kumpulkan semua kata aksi untuk membuka Mesin Roket.', 3800);
+    }
+    saveGame();
+  }
+
+  function checkCurrentPuzzle() {
+    if (!activePuzzle) return;
+    if (puzzleCompleteCurrent) { advancePuzzle(); return; }
+    if (puzzleSlots.some((tokenIndex) => tokenIndex === null)) {
+      $('puzzleFeedback').className = 'puzzle-feedback hint';
+      $('puzzleFeedback').textContent = '💡 Isi semua kotak dulu, ya. Pilih kata yang belum digunakan!';
+      return;
+    }
+    const formed = puzzleSlots.map((tokenIndex) => activePuzzle.words[tokenIndex]).join(' ').toLowerCase();
+    const target = activePuzzle.target.replace(/[.]/g, '').toLowerCase();
+    const pattern = activePuzzle.pattern;
+    assessment.puzzleAttempts += 1;
+    if (pattern && Object.prototype.hasOwnProperty.call(assessment.patternAttempts, pattern)) assessment.patternAttempts[pattern] += 1;
+    if (formed !== target) {
+      $('puzzleFeedback').className = 'puzzle-feedback hint';
+      $('puzzleFeedback').textContent = `💡 ${activePuzzle.hint}`;
+      speakEnglish(activePuzzle.target);
+      saveGame();
+      return;
+    }
+    assessment.puzzleCorrect += 1;
+    if (pattern && Object.prototype.hasOwnProperty.call(assessment.patternCorrect, pattern)) assessment.patternCorrect[pattern] += 1;
+    puzzleCompleteCurrent = true; solvedPuzzles.add(activePuzzle.id); xp += 5;
+    updateXpUI(); updateLearningProgress();
+    $('puzzleFeedback').className = 'puzzle-feedback good';
+    $('puzzleFeedback').textContent = `🌟 Hebat! “${activePuzzle.target}” sudah benar! +5 XP`;
+    $('checkPuzzleButton').textContent = puzzleQueueIndex < puzzleQueue.length - 1 ? 'LANJUTKAN ✨' : 'SELESAI ✨';
+    renderPuzzleBoard(); speakEnglish(activePuzzle.target);
+    if (puzzleMode === 'practice') maybeCompleteLearningQuest('botGear');
+    if (puzzleMode === 'boss') maybeCompleteLearningQuest('jumpBot');
+    saveGame();
+  }
+
+  function interactWithStation(station) {
+    if (station.id === 'practice') {
+      if (countCollected('equipment') < 7) {
+        showToast(`🎒 Kumpulkan dulu semua perlengkapan: ${countCollected('equipment')}/7.`); return;
+      }
+      openPuzzleSequence('practice'); return;
+    }
+    if (station.id === 'boss') {
+      const practiceDone = countSolved([1, 2, 3, 4, 5, 6]);
+      if (practiceDone < 6) { showToast(`🧩 Selesaikan 6 latihan di Lab Kalimat dulu: ${practiceDone}/6.`); return; }
+      if (countCollected('actions') < 7) { showToast(`🦘 Kumpulkan 7 kata aksi bersama Jump-Bot: ${countCollected('actions')}/7.`); return; }
+      openPuzzleSequence('boss');
+    }
+  }
+
+  function closeLearningOverlayOnEscape() {
+    if ($('puzzleDialog').classList.contains('open')) { closePuzzleDialog(); return true; }
+    if ($('wordDialog').classList.contains('open')) { closeWordDialog(); return true; }
+    return false;
+  }
+
   function closeNpcDialog() {
     npcDialog.classList.remove('open');
     npcDialog.setAttribute('aria-hidden', 'true');
@@ -593,11 +965,10 @@
     if (!activeNpc || questStates[activeNpc.id] !== 'new') return;
     questStates[activeNpc.id] = activeNpc.completeOnAccept ? 'complete' : 'accepted';
     xp += 5;
-    updateXpUI();
-    updateQuestProgress();
+    updateXpUI(); updateQuestProgress();
     showToast(activeNpc.completeOnAccept ? '✨ Petualangan dimulai! Temui teman-teman Kapten.' : `✨ Misi ${activeNpc.questTitle} disiapkan!`);
-    saveGame();
-    closeNpcDialog();
+    if (activeNpc.id === 'roboEye' || activeNpc.id === 'botGear' || activeNpc.id === 'jumpBot') maybeCompleteLearningQuest(activeNpc.id);
+    saveGame(); closeNpcDialog();
   }
 
   function updateAreaProgress() {
@@ -646,12 +1017,15 @@
     if (!isStarted || isPaused) return;
     const nearbyNpc = getNearbyNpc();
     if (nearbyNpc) { openNpcDialog(nearbyNpc); return; }
+    const nearbyItem = getNearbyCollectible();
+    if (nearbyItem) { openWordDialog(nearbyItem); return; }
+    const nearbyStation = getNearbyStation();
+    if (nearbyStation) { interactWithStation(nearbyStation); return; }
     const areaId = determineArea();
-    if (areaId === 'corridor') {
-      showToast('Terus berjalan untuk masuk ke area berikutnya! 🚀');
-    } else {
+    if (areaId === 'corridor') showToast('Terus berjalan untuk masuk ke area berikutnya! 🚀');
+    else {
       const area = areaById[areaId];
-      showToast(`${area?.icon || '🌟'} Kamu berada di ${area?.name || 'Stasiun Galaksi'}. Cari teman galaksi untuk memulai misi!`);
+      showToast(`${area?.icon || '🌟'} Kamu berada di ${area?.name || 'Stasiun Galaksi'}. Cari benda berkilau untuk dikumpulkan!`);
     }
   }
 
@@ -670,17 +1044,178 @@
     drawWorldBackground(time);
     drawWalls();
     drawObjects(time);
+    drawCollectibles(time);
+    drawStations(time);
+    drawRocketLaunch(time);
     drawNPCs(time);
     drawPlayer(time);
     ctx.restore();
     drawMiniMap();
   }
 
+  function getLevelName(points = xp) {
+    return points >= 70 ? 'Captain' : points >= 30 ? 'Explorer' : 'Cadet';
+  }
+
+  function formatDuration(totalSeconds) {
+    const seconds = Math.max(0, Math.floor(totalSeconds || 0));
+    const minutes = Math.floor(seconds / 60);
+    const remainder = seconds % 60;
+    return minutes > 0 ? `${minutes} menit ${remainder} detik` : `${remainder} detik`;
+  }
+
+  function computeAssessmentSummary() {
+    const vocabularyTotal = Object.values(collected).reduce((total, set) => total + set.size, 0);
+    const vocabularyPercent = Math.round((vocabularyTotal / 21) * 100);
+    const patternRates = Object.keys(PATTERN_PUZZLES).map((pattern) => {
+      const attempts = Number(assessment.patternAttempts[pattern]) || 0;
+      const correct = Number(assessment.patternCorrect[pattern]) || 0;
+      return attempts > 0 ? (correct / attempts) * 100 : 0;
+    });
+    const patternPercent = Math.round(patternRates.reduce((sum, rate) => sum + rate, 0) / patternRates.length);
+    const puzzlePercent = Math.round((solvedPuzzles.size / 9) * 100);
+    const score = Math.round(vocabularyPercent * 0.4 + patternPercent * 0.3 + puzzlePercent * 0.3);
+    const attempts = Number(assessment.puzzleAttempts) || 0;
+    const correct = Number(assessment.puzzleCorrect) || 0;
+    const accuracy = attempts > 0 ? Math.round((correct / attempts) * 100) : 0;
+    const finishTime = completedAt || Date.now();
+    const durationSeconds = startedAt > 0 ? Math.max(0, Math.floor((finishTime - startedAt) / 1000)) : 0;
+    return {
+      name: profile.name || 'Astronaut', className: profile.className || '1',
+      score, accuracy, vocabularyPercent, patternPercent, puzzlePercent,
+      vocabularyTotal, puzzleSolved: solvedPuzzles.size, attempts, correct,
+      xp, level: getLevelName(xp), durationSeconds, startedAt,
+      completedAt: completedAt || null, completed: Boolean(completedAt),
+      savedAt: Date.now()
+    };
+  }
+
+  function readResultHistory() {
+    try {
+      const rows = JSON.parse(localStorage.getItem(RESULTS_KEY) || '[]');
+      return Array.isArray(rows) ? rows.filter((row) => row && typeof row === 'object') : [];
+    } catch (error) { return []; }
+  }
+
+  function persistResultRecord(summary) {
+    const history = readResultHistory();
+    const identity = `${summary.name}::${summary.className}::${summary.startedAt || 0}`;
+    const record = { ...summary, recordId: identity, savedAt: Date.now() };
+    const index = history.findIndex((row) => row.recordId === identity);
+    if (index >= 0) history[index] = record;
+    else history.push(record);
+    try { localStorage.setItem(RESULTS_KEY, JSON.stringify(history.slice(-500))); } catch (error) { /* storage may be full or unavailable */ }
+    return Math.min(history.length, 500);
+  }
+
+  function showResults() {
+    if (!isStarted) return;
+    pauseForLearning();
+    completionReportShown = true;
+    pendingFinalResult = false;
+    const summary = computeAssessmentSummary();
+    const historyCount = persistResultRecord(summary);
+    $('resultEyebrow').textContent = summary.completed ? 'MISI GALAKSI BERHASIL' : 'LAPORAN PROGRES BELAJAR';
+    $('resultTitle').textContent = summary.completed ? 'Hebat, Penjelajah Galaksi!' : 'Lihat Progres Belajarmu!';
+    $('resultStudent').textContent = `${summary.name} · Kelas ${summary.className}`;
+    $('resultScore').textContent = String(summary.score);
+    $('resultLevel').textContent = summary.level.toUpperCase();
+    $('resultAccuracy').textContent = `${summary.accuracy}%`;
+    $('resultAttempts').textContent = `${summary.correct} jawaban benar dari ${summary.attempts} percobaan`;
+    $('vocabularyPercent').textContent = `${summary.vocabularyPercent}%`;
+    $('patternPercent').textContent = `${summary.patternPercent}%`;
+    $('buildingPercent').textContent = `${summary.puzzlePercent}%`;
+    $('vocabularyBar').style.width = `${summary.vocabularyPercent}%`;
+    $('patternBar').style.width = `${summary.patternPercent}%`;
+    $('buildingBar').style.width = `${summary.puzzlePercent}%`;
+    $('resultWords').textContent = `${summary.vocabularyTotal}/21`;
+    $('resultPuzzles').textContent = `${summary.puzzleSolved}/9`;
+    $('resultXP').textContent = `${summary.xp} XP`;
+    $('resultDuration').textContent = formatDuration(summary.durationSeconds);
+    $('resultFeedback').textContent = summary.completed
+      ? '🚀 Kamu berhasil menyalakan semua mesin roket! Terus gunakan kalimat bahasa Inggris setiap hari.'
+      : summary.score >= 70
+        ? '🌟 Kerja bagus! Kamu sudah memahami banyak kosakata dan pola kalimat. Selesaikan misi untuk meluncurkan roket.'
+        : summary.score >= 40
+          ? '✨ Progres yang baik! Coba kumpulkan lebih banyak kosakata dan latih kembali susunan kalimat.'
+          : '💫 Terus semangat! Jelajahi area, dengarkan kata-kata, dan coba susun kalimat satu per satu.';
+    $('resultHistoryCount').textContent = `${historyCount} rekap siswa tersimpan di perangkat ini.`;
+    $('resultOverlay').classList.add('open');
+    $('resultOverlay').setAttribute('aria-hidden', 'false');
+    $('closeResultsButton').focus();
+    saveGame();
+  }
+
+  function closeResults() {
+    $('resultOverlay').classList.remove('open');
+    $('resultOverlay').setAttribute('aria-hidden', 'true');
+    isPaused = false;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    saveGame(); updateNpcHint();
+  }
+
+  function csvCell(value) {
+    const text = String(value ?? '');
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function exportTeacherCsv() {
+    const current = computeAssessmentSummary();
+    persistResultRecord(current);
+    const history = readResultHistory();
+    const columns = [
+      ['Nama Siswa', 'name'], ['Kelas', 'className'], ['Skor Belajar', 'score'],
+      ['Akurasi Puzzle (%)', 'accuracy'], ['Kosakata (%)', 'vocabularyPercent'],
+      ['Pola Kalimat (%)', 'patternPercent'], ['Menyusun Kalimat (%)', 'puzzlePercent'],
+      ['Kosakata Terkumpul', 'vocabularyTotal'], ['Puzzle Selesai', 'puzzleSolved'],
+      ['Percobaan Puzzle', 'attempts'], ['Jawaban Benar', 'correct'], ['Total XP', 'xp'],
+      ['Level', 'level'], ['Durasi (detik)', 'durationSeconds'], ['Status', 'completed'],
+      ['Waktu Rekap', 'savedAt']
+    ];
+    const rows = [columns.map(([label]) => csvCell(label)).join(',')];
+    history.forEach((record) => {
+      rows.push(columns.map(([label, key]) => {
+        let value = record[key];
+        if (key === 'completed') value = value ? 'Selesai' : 'Berjalan';
+        if (key === 'savedAt') value = new Date(Number(value) || Date.now()).toLocaleString('id-ID');
+        return csvCell(value);
+      }).join(','));
+    });
+    const csv = '\uFEFF' + rows.join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    const date = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    anchor.href = url; anchor.download = `rekap-nilai-astrokids-${date}.csv`;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+    showToast(`📊 CSV berhasil disiapkan: ${history.length} rekap siswa.`);
+  }
+
+  function startNextStudent() {
+    closeResults();
+    saveGame();
+    isStarted = false; isPaused = false;
+    $('openResultsButton').hidden = true;
+    $('resultOverlay').classList.remove('open');
+    $('resultOverlay').setAttribute('aria-hidden', 'true');
+    $('setupOverlay').style.display = 'grid';
+    $('nameInput').value = '';
+    $('classInput').value = '1';
+    const submit = profileForm.querySelector('.start-button');
+    if (submit) submit.innerHTML = 'MULAI PETUALANGAN <span>✦</span>';
+    $('nameInput').focus();
+  }
+
   function saveGame() {
     if (!isStarted) return;
     const payload = {
       profile, player: { x: player.x, y: player.y },
-      visited: Array.from(visited), quests: { ...questStates }, xp, savedAt: Date.now()
+      visited: Array.from(visited), quests: { ...questStates }, xp,
+      collected: { celestial: Array.from(collected.celestial), equipment: Array.from(collected.equipment), actions: Array.from(collected.actions) },
+      solvedPuzzles: Array.from(solvedPuzzles),
+      assessment: { ...assessment, patternAttempts: { ...assessment.patternAttempts }, patternCorrect: { ...assessment.patternCorrect } },
+      startedAt, completedAt, savedAt: Date.now()
     };
     try { localStorage.setItem(SAVE_KEY, JSON.stringify(payload)); } catch (error) { /* localStorage may be disabled */ }
   }
@@ -721,20 +1256,42 @@
         const savedStatus = saved.quests?.[npc.id];
         questStates[npc.id] = ['new', 'accepted', 'complete'].includes(savedStatus) ? savedStatus : 'new';
       });
+      Object.keys(collected).forEach((category) => {
+        collected[category].clear();
+        (Array.isArray(saved.collected?.[category]) ? saved.collected[category] : []).forEach((key) => { collected[category].add(key); });
+      });
+      solvedPuzzles.clear();
+      (Array.isArray(saved.solvedPuzzles) ? saved.solvedPuzzles : []).forEach((id) => { if (Number.isInteger(id)) solvedPuzzles.add(id); });
+      startedAt = Number(saved.startedAt) || Number(saved.assessment?.startedAt) || Date.now();
+      completedAt = Number(saved.completedAt || saved.assessment?.completedAt) || null;
+      const savedAssessment = saved.assessment || {};
+      assessment = createEmptyAssessment();
+      assessment.puzzleAttempts = Math.max(0, Number(savedAssessment.puzzleAttempts) || 0);
+      assessment.puzzleCorrect = Math.max(0, Number(savedAssessment.puzzleCorrect) || 0);
+      ['see', 'have', 'can'].forEach((pattern) => {
+        assessment.patternAttempts[pattern] = Math.max(0, Number(savedAssessment.patternAttempts?.[pattern]) || 0);
+        assessment.patternCorrect[pattern] = Math.max(0, Number(savedAssessment.patternCorrect?.[pattern]) || 0);
+      });
     } else {
       player.x = 570; player.y = 410; visited = new Set(['base']); xp = 0;
       npcDefs.forEach((npc) => { questStates[npc.id] = 'new'; });
+      Object.values(collected).forEach((set) => set.clear()); solvedPuzzles.clear();
+      startedAt = Date.now(); completedAt = null; assessment = createEmptyAssessment();
     }
+    pendingFinalResult = false; completionReportShown = false; rocketLaunchTimer = 0;
     currentArea = determineArea();
     updateXpUI();
     $('areaName').textContent = areaById[currentArea]?.name || 'Koridor Galaksi';
     updateAreaProgress();
     updateQuestProgress();
+    updateLearningProgress();
     setupOverlay.style.display = 'none';
     isStarted = true;
     isPaused = false;
+    $('openResultsButton').hidden = false;
     showToast(`Selamat datang, ${profile.name}! Gunakan WASD atau joystick untuk bergerak.`, 3600);
     saveGame();
+    if (completedAt) showResults();
   }
 
   function chooseOptions() {
@@ -789,8 +1346,14 @@
   function handleKeyDown(event) {
     const code = event.code;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) event.preventDefault();
+    if (!event.repeat && code === 'Escape' && isStarted) {
+      if ($('resultOverlay').classList.contains('open')) { closeResults(); return; }
+      if (closeLearningOverlayOnEscape()) return;
+      if (npcDialog.classList.contains('open')) { closeNpcDialog(); return; }
+    }
+    if ($('wordDialog').classList.contains('open') || $('puzzleDialog').classList.contains('open') || npcDialog.classList.contains('open')) return;
     keys[code] = true;
-    if (!event.repeat && (code === 'KeyE' || code === 'Space') && !npcDialog.classList.contains('open')) interact();
+    if (!event.repeat && (code === 'KeyE' || code === 'Space')) interact();
     if (!event.repeat && code === 'Escape' && isStarted) {
       if (npcDialog.classList.contains('open')) { closeNpcDialog(); return; }
       isPaused = !isPaused;
@@ -812,6 +1375,10 @@
         updateNpcHint();
         saveTimer += dt;
         if (saveTimer > 2.5) { saveGame(); saveTimer = 0; }
+      }
+      if (rocketLaunchTimer > 0) {
+        rocketLaunchTimer = Math.max(0, rocketLaunchTimer - dt * 1000);
+        if (rocketLaunchTimer === 0 && pendingFinalResult && !completionReportShown) showResults();
       }
       if (toastTimer > 0) {
         toastTimer -= dt * 1000;
@@ -845,6 +1412,22 @@
     $('acceptNpcQuest').addEventListener('click', acceptNpcQuest);
     $('closeNpcDialog').addEventListener('click', closeNpcDialog);
     npcDialog.addEventListener('click', (event) => { if (event.target === npcDialog) closeNpcDialog(); });
+    $('listenWordButton').addEventListener('click', () => { if (activeItem) speakEnglish(activeItem.word); });
+    $('listenSentenceButton').addEventListener('click', () => { if (activeItem) speakEnglish(activeItem.sentence); });
+    $('collectWordButton').addEventListener('click', collectActiveWord);
+    $('closeWordDialog').addEventListener('click', closeWordDialog);
+    $('wordDialog').addEventListener('click', (event) => { if (event.target === $('wordDialog')) closeWordDialog(); });
+    $('listenPuzzleButton').addEventListener('click', () => { if (activePuzzle) speakEnglish(activePuzzle.target); });
+    $('resetPuzzleButton').addEventListener('click', () => { if (!activePuzzle || puzzleCompleteCurrent) return; puzzleSlots = activePuzzle.words.map(() => null); renderPuzzleBoard(); $('puzzleFeedback').className = 'puzzle-feedback'; $('puzzleFeedback').textContent = 'Kotak sudah kosong. Coba lagi, ya!'; });
+    $('checkPuzzleButton').addEventListener('click', checkCurrentPuzzle);
+    $('closePuzzleDialog').addEventListener('click', closePuzzleDialog);
+    $('puzzleDialog').addEventListener('click', (event) => { if (event.target === $('puzzleDialog')) closePuzzleDialog(); });
+    $('openResultsButton').addEventListener('click', showResults);
+    $('closeResultsButton').addEventListener('click', closeResults);
+    $('continueGameButton').addEventListener('click', closeResults);
+    $('downloadCsvButton').addEventListener('click', exportTeacherCsv);
+    $('nextStudentButton').addEventListener('click', startNextStudent);
+    $('resultOverlay').addEventListener('click', (event) => { if (event.target === $('resultOverlay')) closeResults(); });
     window.addEventListener('resize', resize, { passive: true });
     window.addEventListener('keydown', handleKeyDown, { passive: false });
     window.addEventListener('keyup', handleKeyUp, { passive: true });
@@ -852,6 +1435,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) { saveGame(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } });
     updateAreaProgress();
     updateQuestProgress();
+    updateLearningProgress();
     requestAnimationFrame(frame);
   }
 
