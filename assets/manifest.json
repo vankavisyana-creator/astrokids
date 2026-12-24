@@ -1,0 +1,1071 @@
+{
+  "atlas_size_px": [
+    1254,
+    1254
+  ],
+  "count": 66,
+  "sprites": [
+    {
+      "name": "astronaut_blue_idle",
+      "category": "player",
+      "source_crop_px": [
+        33,
+        15,
+        136,
+        149
+      ],
+      "file": "sprites/astronaut_blue_idle.png",
+      "size_px": [
+        119,
+        150
+      ]
+    },
+    {
+      "name": "astronaut_blue_walk",
+      "category": "player",
+      "source_crop_px": [
+        193,
+        15,
+        288,
+        151
+      ],
+      "file": "sprites/astronaut_blue_walk.png",
+      "size_px": [
+        111,
+        152
+      ]
+    },
+    {
+      "name": "astronaut_red_idle",
+      "category": "player",
+      "source_crop_px": [
+        347,
+        15,
+        448,
+        152
+      ],
+      "file": "sprites/astronaut_red_idle.png",
+      "size_px": [
+        117,
+        153
+      ]
+    },
+    {
+      "name": "astronaut_red_walk",
+      "category": "player",
+      "source_crop_px": [
+        499,
+        15,
+        592,
+        151
+      ],
+      "file": "sprites/astronaut_red_walk.png",
+      "size_px": [
+        109,
+        152
+      ]
+    },
+    {
+      "name": "astronaut_yellow_idle",
+      "category": "player",
+      "source_crop_px": [
+        653,
+        15,
+        756,
+        151
+      ],
+      "file": "sprites/astronaut_yellow_idle.png",
+      "size_px": [
+        119,
+        152
+      ]
+    },
+    {
+      "name": "astronaut_yellow_walk",
+      "category": "player",
+      "source_crop_px": [
+        810,
+        15,
+        899,
+        152
+      ],
+      "file": "sprites/astronaut_yellow_walk.png",
+      "size_px": [
+        105,
+        153
+      ]
+    },
+    {
+      "name": "astronaut_purple_idle",
+      "category": "player",
+      "source_crop_px": [
+        971,
+        15,
+        1068,
+        149
+      ],
+      "file": "sprites/astronaut_purple_idle.png",
+      "size_px": [
+        113,
+        150
+      ]
+    },
+    {
+      "name": "astronaut_purple_walk",
+      "category": "player",
+      "source_crop_px": [
+        1124,
+        15,
+        1219,
+        152
+      ],
+      "file": "sprites/astronaut_purple_walk.png",
+      "size_px": [
+        111,
+        153
+      ]
+    },
+    {
+      "name": "astronaut_blue_back",
+      "category": "player",
+      "source_crop_px": [
+        37,
+        169,
+        128,
+        303
+      ],
+      "file": "sprites/astronaut_blue_back.png",
+      "size_px": [
+        107,
+        150
+      ]
+    },
+    {
+      "name": "astronaut_blue_profile_left",
+      "category": "player",
+      "source_crop_px": [
+        195,
+        168,
+        281,
+        303
+      ],
+      "file": "sprites/astronaut_blue_profile_left.png",
+      "size_px": [
+        102,
+        151
+      ]
+    },
+    {
+      "name": "astronaut_blue_profile_right",
+      "category": "player",
+      "source_crop_px": [
+        353,
+        167,
+        438,
+        303
+      ],
+      "file": "sprites/astronaut_blue_profile_right.png",
+      "size_px": [
+        101,
+        152
+      ]
+    },
+    {
+      "name": "astronaut_blue_back_alt",
+      "category": "player",
+      "source_crop_px": [
+        500,
+        169,
+        594,
+        303
+      ],
+      "file": "sprites/astronaut_blue_back_alt.png",
+      "size_px": [
+        110,
+        150
+      ]
+    },
+    {
+      "name": "astronaut_red_back",
+      "category": "player",
+      "source_crop_px": [
+        659,
+        169,
+        752,
+        302
+      ],
+      "file": "sprites/astronaut_red_back.png",
+      "size_px": [
+        109,
+        149
+      ]
+    },
+    {
+      "name": "astronaut_red_profile",
+      "category": "player",
+      "source_crop_px": [
+        818,
+        169,
+        905,
+        303
+      ],
+      "file": "sprites/astronaut_red_profile.png",
+      "size_px": [
+        103,
+        150
+      ]
+    },
+    {
+      "name": "astronaut_yellow_back",
+      "category": "player",
+      "source_crop_px": [
+        972,
+        169,
+        1063,
+        303
+      ],
+      "file": "sprites/astronaut_yellow_back.png",
+      "size_px": [
+        107,
+        150
+      ]
+    },
+    {
+      "name": "astronaut_purple_back",
+      "category": "player",
+      "source_crop_px": [
+        1128,
+        168,
+        1219,
+        302
+      ],
+      "file": "sprites/astronaut_purple_back.png",
+      "size_px": [
+        107,
+        150
+      ]
+    },
+    {
+      "name": "captain_astro",
+      "category": "npc",
+      "source_crop_px": [
+        34,
+        316,
+        142,
+        471
+      ],
+      "file": "sprites/captain_astro.png",
+      "size_px": [
+        124,
+        171
+      ]
+    },
+    {
+      "name": "robo_eye",
+      "category": "npc",
+      "source_crop_px": [
+        189,
+        319,
+        293,
+        466
+      ],
+      "file": "sprites/robo_eye.png",
+      "size_px": [
+        120,
+        163
+      ]
+    },
+    {
+      "name": "bot_gear",
+      "category": "npc",
+      "source_crop_px": [
+        335,
+        317,
+        464,
+        469
+      ],
+      "file": "sprites/bot_gear.png",
+      "size_px": [
+        145,
+        168
+      ]
+    },
+    {
+      "name": "jump_bot",
+      "category": "npc",
+      "source_crop_px": [
+        483,
+        317,
+        611,
+        466
+      ],
+      "file": "sprites/jump_bot.png",
+      "size_px": [
+        144,
+        165
+      ]
+    },
+    {
+      "name": "friendly_alien",
+      "category": "npc",
+      "source_crop_px": [
+        660,
+        325,
+        756,
+        469
+      ],
+      "file": "sprites/friendly_alien.png",
+      "size_px": [
+        107,
+        160
+      ]
+    },
+    {
+      "name": "star_mascot",
+      "category": "npc",
+      "source_crop_px": [
+        799,
+        335,
+        930,
+        452
+      ],
+      "file": "sprites/star_mascot.png",
+      "size_px": [
+        144,
+        131
+      ]
+    },
+    {
+      "name": "moon_mascot",
+      "category": "npc",
+      "source_crop_px": [
+        960,
+        337,
+        1093,
+        466
+      ],
+      "file": "sprites/moon_mascot.png",
+      "size_px": [
+        144,
+        143
+      ]
+    },
+    {
+      "name": "mini_drone",
+      "category": "npc",
+      "source_crop_px": [
+        1116,
+        317,
+        1235,
+        461
+      ],
+      "file": "sprites/mini_drone.png",
+      "size_px": [
+        135,
+        160
+      ]
+    },
+    {
+      "name": "star",
+      "category": "collectible",
+      "source_crop_px": [
+        28,
+        492,
+        142,
+        602
+      ],
+      "file": "sprites/star.png",
+      "size_px": [
+        130,
+        126
+      ]
+    },
+    {
+      "name": "moon",
+      "category": "collectible",
+      "source_crop_px": [
+        180,
+        491,
+        299,
+        608
+      ],
+      "file": "sprites/moon.png",
+      "size_px": [
+        135,
+        133
+      ]
+    },
+    {
+      "name": "sun",
+      "category": "collectible",
+      "source_crop_px": [
+        334,
+        485,
+        454,
+        609
+      ],
+      "file": "sprites/sun.png",
+      "size_px": [
+        136,
+        140
+      ]
+    },
+    {
+      "name": "planet",
+      "category": "collectible",
+      "source_crop_px": [
+        483,
+        500,
+        615,
+        596
+      ],
+      "file": "sprites/planet.png",
+      "size_px": [
+        148,
+        112
+      ]
+    },
+    {
+      "name": "rocket",
+      "category": "collectible",
+      "source_crop_px": [
+        659,
+        483,
+        753,
+        615
+      ],
+      "file": "sprites/rocket.png",
+      "size_px": [
+        110,
+        148
+      ]
+    },
+    {
+      "name": "alien",
+      "category": "collectible",
+      "source_crop_px": [
+        809,
+        488,
+        918,
+        599
+      ],
+      "file": "sprites/alien.png",
+      "size_px": [
+        125,
+        127
+      ]
+    },
+    {
+      "name": "space_portal",
+      "category": "collectible",
+      "source_crop_px": [
+        955,
+        490,
+        1082,
+        599
+      ],
+      "file": "sprites/space_portal.png",
+      "size_px": [
+        143,
+        125
+      ]
+    },
+    {
+      "name": "cloud_sky",
+      "category": "collectible",
+      "source_crop_px": [
+        1115,
+        490,
+        1239,
+        595
+      ],
+      "file": "sprites/cloud_sky.png",
+      "size_px": [
+        140,
+        120
+      ]
+    },
+    {
+      "name": "helmet",
+      "category": "gear",
+      "source_crop_px": [
+        20,
+        626,
+        145,
+        755
+      ],
+      "file": "sprites/helmet.png",
+      "size_px": [
+        141,
+        142
+      ]
+    },
+    {
+      "name": "astronaut_suit",
+      "category": "gear",
+      "source_crop_px": [
+        175,
+        626,
+        305,
+        754
+      ],
+      "file": "sprites/astronaut_suit.png",
+      "size_px": [
+        146,
+        144
+      ]
+    },
+    {
+      "name": "boots",
+      "category": "gear",
+      "source_crop_px": [
+        337,
+        637,
+        451,
+        738
+      ],
+      "file": "sprites/boots.png",
+      "size_px": [
+        130,
+        117
+      ]
+    },
+    {
+      "name": "gloves",
+      "category": "gear",
+      "source_crop_px": [
+        497,
+        641,
+        614,
+        737
+      ],
+      "file": "sprites/gloves.png",
+      "size_px": [
+        133,
+        112
+      ]
+    },
+    {
+      "name": "bag",
+      "category": "gear",
+      "source_crop_px": [
+        646,
+        626,
+        772,
+        743
+      ],
+      "file": "sprites/bag.png",
+      "size_px": [
+        137,
+        131
+      ]
+    },
+    {
+      "name": "flag",
+      "category": "gear",
+      "source_crop_px": [
+        804,
+        627,
+        917,
+        758
+      ],
+      "file": "sprites/flag.png",
+      "size_px": [
+        128,
+        144
+      ]
+    },
+    {
+      "name": "map",
+      "category": "gear",
+      "source_crop_px": [
+        964,
+        636,
+        1083,
+        742
+      ],
+      "file": "sprites/map.png",
+      "size_px": [
+        134,
+        119
+      ]
+    },
+    {
+      "name": "radar",
+      "category": "gear",
+      "source_crop_px": [
+        1112,
+        627,
+        1242,
+        750
+      ],
+      "file": "sprites/radar.png",
+      "size_px": [
+        138,
+        135
+      ]
+    },
+    {
+      "name": "action_jump",
+      "category": "action",
+      "source_crop_px": [
+        19,
+        770,
+        145,
+        901
+      ],
+      "file": "sprites/action_jump.png",
+      "size_px": [
+        140,
+        147
+      ]
+    },
+    {
+      "name": "action_fly",
+      "category": "action",
+      "source_crop_px": [
+        172,
+        770,
+        292,
+        918
+      ],
+      "file": "sprites/action_fly.png",
+      "size_px": [
+        131,
+        161
+      ]
+    },
+    {
+      "name": "action_run",
+      "category": "action",
+      "source_crop_px": [
+        338,
+        771,
+        444,
+        908
+      ],
+      "file": "sprites/action_run.png",
+      "size_px": [
+        118,
+        152
+      ]
+    },
+    {
+      "name": "action_walk",
+      "category": "action",
+      "source_crop_px": [
+        497,
+        771,
+        595,
+        916
+      ],
+      "file": "sprites/action_walk.png",
+      "size_px": [
+        111,
+        155
+      ]
+    },
+    {
+      "name": "action_float",
+      "category": "action",
+      "source_crop_px": [
+        643,
+        770,
+        770,
+        901
+      ],
+      "file": "sprites/action_float.png",
+      "size_px": [
+        140,
+        146
+      ]
+    },
+    {
+      "name": "action_look",
+      "category": "action",
+      "source_crop_px": [
+        805,
+        770,
+        934,
+        916
+      ],
+      "file": "sprites/action_look.png",
+      "size_px": [
+        140,
+        161
+      ]
+    },
+    {
+      "name": "action_wave",
+      "category": "action",
+      "source_crop_px": [
+        960,
+        770,
+        1091,
+        915
+      ],
+      "file": "sprites/action_wave.png",
+      "size_px": [
+        144,
+        158
+      ]
+    },
+    {
+      "name": "star_sparkle",
+      "category": "action",
+      "source_crop_px": [
+        1120,
+        773,
+        1232,
+        886
+      ],
+      "file": "sprites/star_sparkle.png",
+      "size_px": [
+        128,
+        128
+      ]
+    },
+    {
+      "name": "tile_grass",
+      "category": "terrain",
+      "source_crop_px": [
+        16,
+        927,
+        147,
+        1046
+      ],
+      "file": "sprites/tile_grass.png",
+      "size_px": [
+        145,
+        133
+      ]
+    },
+    {
+      "name": "tile_sand",
+      "category": "terrain",
+      "source_crop_px": [
+        176,
+        930,
+        306,
+        1047
+      ],
+      "file": "sprites/tile_sand.png",
+      "size_px": [
+        145,
+        131
+      ]
+    },
+    {
+      "name": "tile_metal",
+      "category": "terrain",
+      "source_crop_px": [
+        335,
+        931,
+        453,
+        1047
+      ],
+      "file": "sprites/tile_metal.png",
+      "size_px": [
+        134,
+        128
+      ]
+    },
+    {
+      "name": "tile_purple_moon",
+      "category": "terrain",
+      "source_crop_px": [
+        483,
+        930,
+        612,
+        1049
+      ],
+      "file": "sprites/tile_purple_moon.png",
+      "size_px": [
+        141,
+        132
+      ]
+    },
+    {
+      "name": "crater_small",
+      "category": "terrain",
+      "source_crop_px": [
+        642,
+        932,
+        759,
+        1039
+      ],
+      "file": "sprites/crater_small.png",
+      "size_px": [
+        130,
+        119
+      ]
+    },
+    {
+      "name": "crater_large",
+      "category": "terrain",
+      "source_crop_px": [
+        797,
+        932,
+        931,
+        1047
+      ],
+      "file": "sprites/crater_large.png",
+      "size_px": [
+        146,
+        129
+      ]
+    },
+    {
+      "name": "solar_panel",
+      "category": "terrain",
+      "source_crop_px": [
+        955,
+        931,
+        1077,
+        1044
+      ],
+      "file": "sprites/solar_panel.png",
+      "size_px": [
+        133,
+        126
+      ]
+    },
+    {
+      "name": "telescope",
+      "category": "terrain",
+      "source_crop_px": [
+        1108,
+        908,
+        1240,
+        1044
+      ],
+      "file": "sprites/telescope.png",
+      "size_px": [
+        147,
+        149
+      ]
+    },
+    {
+      "name": "space_base",
+      "category": "building",
+      "source_crop_px": [
+        14,
+        1061,
+        160,
+        1224
+      ],
+      "file": "sprites/space_base.png",
+      "size_px": [
+        161,
+        174
+      ]
+    },
+    {
+      "name": "star_observatory",
+      "category": "building",
+      "source_crop_px": [
+        164,
+        1061,
+        312,
+        1224
+      ],
+      "file": "sprites/star_observatory.png",
+      "size_px": [
+        163,
+        162
+      ]
+    },
+    {
+      "name": "gear_lab",
+      "category": "building",
+      "source_crop_px": [
+        312,
+        1053,
+        465,
+        1224
+      ],
+      "file": "sprites/gear_lab.png",
+      "size_px": [
+        159,
+        182
+      ]
+    },
+    {
+      "name": "launch_pad",
+      "category": "building",
+      "source_crop_px": [
+        476,
+        1059,
+        625,
+        1224
+      ],
+      "file": "sprites/launch_pad.png",
+      "size_px": [
+        165,
+        177
+      ]
+    },
+    {
+      "name": "rocket_pod",
+      "category": "building",
+      "source_crop_px": [
+        637,
+        1071,
+        774,
+        1224
+      ],
+      "file": "sprites/rocket_pod.png",
+      "size_px": [
+        153,
+        164
+      ]
+    },
+    {
+      "name": "crate",
+      "category": "prop",
+      "source_crop_px": [
+        797,
+        1089,
+        934,
+        1224
+      ],
+      "file": "sprites/crate.png",
+      "size_px": [
+        138,
+        132
+      ]
+    },
+    {
+      "name": "canister",
+      "category": "prop",
+      "source_crop_px": [
+        964,
+        1077,
+        1066,
+        1206
+      ],
+      "file": "sprites/canister.png",
+      "size_px": [
+        116,
+        144
+      ]
+    },
+    {
+      "name": "barrier",
+      "category": "prop",
+      "source_crop_px": [
+        1098,
+        1084,
+        1240,
+        1206
+      ],
+      "file": "sprites/barrier.png",
+      "size_px": [
+        154,
+        136
+      ]
+    },
+    {
+      "name": "astronaut_blue_profile_a",
+      "category": "player",
+      "source_crop_px": null,
+      "file": "sprites/astronaut_blue_profile_a.png",
+      "size_px": [
+        102,
+        151
+      ]
+    },
+    {
+      "name": "astronaut_blue_profile_b",
+      "category": "player",
+      "source_crop_px": null,
+      "file": "sprites/astronaut_blue_profile_b.png",
+      "size_px": [
+        101,
+        152
+      ]
+    }
+  ],
+  "categories": {
+    "player": [
+      "astronaut_blue_idle",
+      "astronaut_blue_walk",
+      "astronaut_red_idle",
+      "astronaut_red_walk",
+      "astronaut_yellow_idle",
+      "astronaut_yellow_walk",
+      "astronaut_purple_idle",
+      "astronaut_purple_walk",
+      "astronaut_blue_back",
+      "astronaut_blue_profile_left",
+      "astronaut_blue_profile_right",
+      "astronaut_blue_back_alt",
+      "astronaut_red_back",
+      "astronaut_red_profile",
+      "astronaut_yellow_back",
+      "astronaut_purple_back"
+    ],
+    "npc": [
+      "captain_astro",
+      "robo_eye",
+      "bot_gear",
+      "jump_bot",
+      "friendly_alien",
+      "star_mascot",
+      "moon_mascot",
+      "mini_drone"
+    ],
+    "collectible": [
+      "star",
+      "moon",
+      "sun",
+      "planet",
+      "rocket",
+      "alien",
+      "space_portal",
+      "cloud_sky"
+    ],
+    "gear": [
+      "helmet",
+      "astronaut_suit",
+      "boots",
+      "gloves",
+      "bag",
+      "flag",
+      "map",
+      "radar"
+    ],
+    "action": [
+      "action_jump",
+      "action_fly",
+      "action_run",
+      "action_walk",
+      "action_float",
+      "action_look",
+      "action_wave",
+      "star_sparkle"
+    ],
+    "terrain": [
+      "tile_grass",
+      "tile_sand",
+      "tile_metal",
+      "tile_purple_moon",
+      "crater_small",
+      "crater_large",
+      "solar_panel",
+      "telescope"
+    ],
+    "building": [
+      "space_base",
+      "star_observatory",
+      "gear_lab",
+      "launch_pad",
+      "rocket_pod"
+    ],
+    "prop": [
+      "crate",
+      "canister",
+      "barrier"
+    ]
+  }
+}
