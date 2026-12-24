@@ -50,6 +50,14 @@
           <div class="quest-progress-row" data-quest="jumpBot"><span class="quest-npc-icon">🦾</span><span>Jump-Bot</span><span class="quest-state">!</span></div>
         </div>
         <div class="explore-footnote quest-footnote">Dekati teman lalu tekan E / AKSI untuk bicara.</div>
+        <div class="quest-divider learning-divider"></div>
+        <div class="explore-card-heading learning-heading"><span>🎒</span> PROGRES BELAJAR</div>
+        <div class="learning-progress" id="learningProgress">
+          <div><span>🌠 Benda langit</span><strong id="celestialCount">0/4</strong></div>
+          <div><span>🧰 Perlengkapan</span><strong id="equipmentCount">0/7</strong></div>
+          <div><span>🦘 Gerakan</span><strong id="actionCount">0/7</strong></div>
+          <div><span>🧩 Kalimat</span><strong id="puzzleCount">0/9</strong></div>
+        </div>
       </aside>
 
       <div class="mini-map-card">
@@ -74,6 +82,8 @@
         </button>
       </div>
 
+      <button class="result-shortcut" id="openResultsButton" type="button" hidden>📊 HASIL BELAJAR</button>
+
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <div class="npc-hint" id="npcHint" aria-live="polite"></div>
 
@@ -96,6 +106,103 @@
             <button class="quest-accept-button" id="acceptNpcQuest" type="button">MULAI MISI ✦</button>
           </div>
           <div class="dialog-note">Gunakan tombol suara untuk mendengar pengucapan bahasa Inggris.</div>
+        </section>
+      </div>
+
+      <div class="dialog-overlay learning-overlay" id="wordDialog" aria-hidden="true">
+        <section class="learning-card word-card" role="dialog" aria-modal="true" aria-labelledby="wordCardTitle">
+          <button class="dialog-close" id="closeWordDialog" type="button" aria-label="Tutup kartu">×</button>
+          <div class="learning-sparkles" aria-hidden="true">✦　✧　✦</div>
+          <p class="learning-eyebrow" id="wordCardCategory">KOSAKATA LUAR ANGKASA</p>
+          <div class="word-card-emoji" id="wordCardEmoji">⭐</div>
+          <h2 id="wordCardTitle">Star</h2>
+          <p class="word-card-translation" id="wordCardTranslation">Bintang</p>
+          <div class="word-card-sentence">
+            <span>CONTOH KALIMAT</span>
+            <strong id="wordCardSentence">I see a star.</strong>
+          </div>
+          <div class="learning-actions">
+            <button class="listen-button" id="listenWordButton" type="button">🔊 KATA</button>
+            <button class="listen-button" id="listenSentenceButton" type="button">🔊 KALIMAT</button>
+            <button class="learning-primary" id="collectWordButton" type="button">MASUKKAN KE TAS 🎒</button>
+          </div>
+          <p class="learning-note" id="wordCardNote">Dengarkan, ucapkan, lalu kumpulkan!</p>
+        </section>
+      </div>
+
+      <div class="dialog-overlay learning-overlay" id="puzzleDialog" aria-hidden="true">
+        <section class="learning-card puzzle-card" role="dialog" aria-modal="true" aria-labelledby="puzzleTitle">
+          <button class="dialog-close" id="closePuzzleDialog" type="button" aria-label="Tutup latihan">×</button>
+          <div class="learning-sparkles" aria-hidden="true">✦　✧　✦</div>
+          <p class="learning-eyebrow" id="puzzleEyebrow">ASTRO SENTENCE LAB</p>
+          <h2 id="puzzleTitle">Susun Kalimat!</h2>
+          <p class="puzzle-subtitle" id="puzzleSubtitle">Tarik kata ke kotak sesuai urutan.</p>
+          <div class="puzzle-meter"><span id="puzzleStepLabel">Latihan 1 dari 6</span><span id="puzzleDifficulty">MUDAH</span></div>
+          <div class="sentence-slots" id="sentenceSlots" aria-label="Tempat menyusun kata"></div>
+          <p class="puzzle-section-label">PILIH / TARIK KATA KE KOTAK</p>
+          <div class="word-bank" id="wordBank"></div>
+          <div class="puzzle-feedback" id="puzzleFeedback" aria-live="polite">Ayo susun kata-katanya!</div>
+          <div class="puzzle-actions">
+            <button class="listen-button" id="listenPuzzleButton" type="button">🔊 DENGARKAN</button>
+            <button class="puzzle-reset" id="resetPuzzleButton" type="button">ULANGI</button>
+            <button class="learning-primary" id="checkPuzzleButton" type="button">PERIKSA ✨</button>
+          </div>
+          <p class="learning-note">Tip: Kamu juga bisa mengetuk kata untuk memasukkannya. Ketuk kotak untuk mengeluarkan kata.</p>
+        </section>
+      </div>
+
+      <div class="dialog-overlay result-overlay" id="resultOverlay" aria-hidden="true">
+        <section class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+          <button class="dialog-close" id="closeResultsButton" type="button" aria-label="Tutup hasil">×</button>
+          <div class="result-confetti" aria-hidden="true">✦　🚀　✧　⭐　✦</div>
+          <p class="learning-eyebrow" id="resultEyebrow">LAPORAN PETUALANGAN ASTRONOT</p>
+          <h2 id="resultTitle">Hebat, Astronaut!</h2>
+          <p class="result-student" id="resultStudent">Nama · Kelas</p>
+
+          <div class="result-score-row">
+            <div class="result-score-main">
+              <span>SKOR BELAJAR</span>
+              <div><strong id="resultScore">0</strong><small>/ 100</small></div>
+              <b id="resultLevel">CADET</b>
+            </div>
+            <div class="result-accuracy">
+              <span>AKURASI LATIHAN</span>
+              <strong id="resultAccuracy">0%</strong>
+              <small id="resultAttempts">0 jawaban benar dari 0 percobaan</small>
+            </div>
+          </div>
+
+          <div class="result-section-title">📚 BAR PEMAHAMAN</div>
+          <div class="mastery-list">
+            <div class="mastery-row">
+              <div class="mastery-label"><span>🌠 Kosakata (21 kata)</span><strong id="vocabularyPercent">0%</strong></div>
+              <div class="mastery-track"><span id="vocabularyBar"></span></div>
+            </div>
+            <div class="mastery-row">
+              <div class="mastery-label"><span>💬 Pola kalimat (I see / I have / I can)</span><strong id="patternPercent">0%</strong></div>
+              <div class="mastery-track"><span id="patternBar"></span></div>
+            </div>
+            <div class="mastery-row">
+              <div class="mastery-label"><span>🧩 Menyusun kalimat (9 puzzle)</span><strong id="buildingPercent">0%</strong></div>
+              <div class="mastery-track"><span id="buildingBar"></span></div>
+            </div>
+          </div>
+
+          <div class="result-section-title">🌟 RINGKASAN PETUALANGAN</div>
+          <div class="result-stats-grid">
+            <div><strong id="resultWords">0/21</strong><span>Kosakata ditemukan</span></div>
+            <div><strong id="resultPuzzles">0/9</strong><span>Kalimat tersusun</span></div>
+            <div><strong id="resultXP">0 XP</strong><span>Total pengalaman</span></div>
+            <div><strong id="resultDuration">0 menit</strong><span>Waktu belajar</span></div>
+          </div>
+          <p class="result-feedback" id="resultFeedback">Ayo mulai petualangan belajar!</p>
+          <p class="result-history" id="resultHistoryCount">Rekap siswa tersimpan di perangkat ini.</p>
+          <div class="result-actions">
+            <button class="learning-primary" id="downloadCsvButton" type="button">⬇ DOWNLOAD CSV GURU</button>
+            <button class="result-secondary" id="continueGameButton" type="button">LANJUTKAN BERMAIN</button>
+            <button class="result-secondary result-next-student" id="nextStudentButton" type="button">SISWA BERIKUTNYA ↗</button>
+          </div>
+          <p class="learning-note">CSV berisi rekap semua siswa yang tersimpan di browser/perangkat ini.</p>
         </section>
       </div>
 
